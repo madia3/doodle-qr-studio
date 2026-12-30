@@ -1448,38 +1448,49 @@
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const [x12, y12] = cellCenter(r + 1, c + 2);
 
-              if (rng() < 0.65) {
-                // Cute Cat Face: pointy ears + eyes + :3 mouth
-                const er = cell * 0.28;
+              const pick4A = rng();
+              if (pick4A < 0.42) {
+                // Tin-Can Robot (3x2): boxy head outline + side bolts + square eyes + grid mouth!
+                const bx = x00 - cell * 0.40, by = y00 - cell * 0.36;
+                const bw = (x02 - x00) + cell * 0.80, bh = (y10 - y00) + cell * 0.72;
+                ctx.lineWidth = penW * 0.68;
+                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, cell * 0.20); ctx.stroke();
+                // Side ear bolts
                 ctx.beginPath();
-                ctx.moveTo(x00 - er, y00 + er * 0.6);
-                ctx.lineTo(x00, y00 - er * 0.9);
-                ctx.lineTo(x00 + er, y00 + er * 0.6);
-                ctx.moveTo(x02 - er, y02 + er * 0.6);
-                ctx.lineTo(x02, y02 - er * 0.9);
-                ctx.lineTo(x02 + er, y02 + er * 0.6);
+                ctx.moveTo(bx - cell * 0.14, by + bh * 0.35); ctx.lineTo(bx - cell * 0.14, by + bh * 0.65);
+                ctx.moveTo(bx + bw + cell * 0.14, by + bh * 0.35); ctx.lineTo(bx + bw + cell * 0.14, by + bh * 0.65);
                 ctx.stroke();
-                // Cute eyes
+                // Robot square eyes
+                const es = cell * 0.42;
+                ctx.fillRect(x00 - es / 2, y00 - es / 2, es, es);
+                ctx.fillRect(x02 - es / 2, y02 - es / 2, es, es);
+                // Robot mouth bar across row 1
+                ctx.lineWidth = penW * 0.85;
+                ctx.beginPath(); ctx.roundRect(x10 - cell * 0.18, y10 - cell * 0.18, (x12 - x10) + cell * 0.36, cell * 0.36, cell * 0.10); ctx.stroke();
+                for (const [px, py] of [[x10, y10], [x11, y11], [x12, y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (pick4A < 0.76) {
+                // Round Bear / Cat Face with round outline!
+                ctx.lineWidth = penW * 0.68;
+                ctx.beginPath(); ctx.ellipse(x11, y11 - cell * 0.08, cell * 1.38, cell * 0.78, 0, 0, Math.PI * 2); ctx.stroke();
+                for (const [px, py, rad] of [[x00, y00, 0.28], [x02, y02, 0.28], [x10, y10, 0.20], [x12, y12, 0.20]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * rad, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.lineWidth = penW * 0.85;
                 ctx.beginPath();
-                ctx.arc(x10, y10, cell * 0.20, 0, Math.PI * 2);
-                ctx.arc(x12, y12, cell * 0.20, 0, Math.PI * 2);
-                ctx.fill();
-                // Cute w-mouth at (1,1)
-                ctx.beginPath();
-                ctx.moveTo(x11 - cell * 0.28, y11 - cell * 0.04);
-                ctx.quadraticCurveTo(x11 - cell * 0.14, y11 + cell * 0.24, x11, y11);
-                ctx.quadraticCurveTo(x11 + cell * 0.14, y11 + cell * 0.24, x11 + cell * 0.28, y11 - cell * 0.04);
+                ctx.moveTo(x11 - cell * 0.26, y11 - cell * 0.04);
+                ctx.quadraticCurveTo(x11 - cell * 0.13, y11 + cell * 0.22, x11, y11);
+                ctx.quadraticCurveTo(x11 + cell * 0.13, y11 + cell * 0.22, x11 + cell * 0.26, y11 - cell * 0.04);
                 ctx.stroke();
               } else {
                 // Cute mini crown
                 ctx.beginPath();
-                ctx.moveTo(x10, y10);
-                ctx.lineTo(x00, y00);
-                ctx.lineTo(x11, y11 - cell * 0.1);
-                ctx.lineTo(x02, y02);
-                ctx.lineTo(x12, y12);
-                ctx.lineTo(x10, y10);
-                ctx.stroke();
+                ctx.moveTo(x10, y10); ctx.lineTo(x00, y00); ctx.lineTo(x11, y11 - cell * 0.1);
+                ctx.lineTo(x02, y02); ctx.lineTo(x12, y12); ctx.closePath(); ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x02,y02],[x10,y10],[x11,y11],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+                }
               }
               ctx.restore();
               ensurePopCores(r, c, req);
@@ -1563,15 +1574,16 @@
                   ctx.fill();
                 }
               } else {
-                // Cute fluffy mini cloud
-                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
-                  ctx.beginPath();
-                  ctx.arc(px, py, cell * 0.30, 0, Math.PI * 2);
-                  ctx.fill();
+                // Cute Mini Tin-Can Robot (2x2) with boxy outline + eyes + mouth bar!
+                const bx = x00 - cell * 0.34, by = y00 - cell * 0.34;
+                const bw = (x01 - x00) + cell * 0.68, bh = (y10 - y00) + cell * 0.68;
+                ctx.lineWidth = penW * 0.66;
+                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, cell * 0.18); ctx.stroke();
+                for (const [px, py] of [[x00, y00], [x01, y01]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.21, 0, Math.PI * 2); ctx.fill();
                 }
-                ctx.beginPath();
-                ctx.arc(mx, my - cell * 0.12, cell * 0.28, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.lineWidth = penW * 1.15;
+                ctx.beginPath(); ctx.moveTo(x10 - cell * 0.06, y10); ctx.lineTo(x11 + cell * 0.06, y11); ctx.stroke();
               }
               ctx.restore();
               ensurePopCores(r, c, req);
@@ -1611,7 +1623,13 @@
                 ctx.moveTo(x02 - e, y02 + e * 0.4); ctx.quadraticCurveTo(x02, y02 - e * 0.9, x02 + e, y02 + e * 0.4);
                 ctx.stroke();
               }
+              // Cute thin round face outline wrapping around the 3x2 smiley!
+              ctx.lineWidth = penW * 0.62;
+              ctx.beginPath();
+              ctx.ellipse((x00 + x02) * 0.5, (y00 + y11) * 0.5, cell * 1.42, cell * 0.92, 0, 0, Math.PI * 2);
+              ctx.stroke();
               // Cute curved smile passing right through (x11, y11)
+              ctx.lineWidth = penW * 0.90;
               ctx.beginPath();
               ctx.moveTo(x11 - cell * 0.42, y11 - cell * 0.14);
               ctx.quadraticCurveTo(x11, y11 + cell * 0.22, x11 + cell * 0.42, y11 - cell * 0.14);
