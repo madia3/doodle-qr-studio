@@ -1370,10 +1370,9 @@
         }
       }
 
-      // Step 4: PATTERN-TO-CHARACTER TILE MATCHING ENGINE!
-      // Greedily matches multi-cell clusters of uncovered BLACK modules into cute
-      // hand-drawn characters (cat faces, smileys, crowns, flowers, bows, curved arrows,
-      // music notes, exclamation marks, wavy underlines) so plain dots drop by >70%!
+      // Step 4: FREE-SPIRITED HAND-SKETCH CHARACTER ENGINE!
+      // Uses organic wobbly hand-drawn primitives, playful tilts, varied expressions,
+      // swooping Bezier arrows, crooked tin-can robots, messy-haired faces, cats, ghosts & chicks!
       const rng = mulberry32(state.seed * 104729 + bestQR.mask * 31);
       const used = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
       const doodleProb = state.doodlePct / 100;
@@ -1395,14 +1394,10 @@
         (QUIET_ZONE + r + 0.5) * cell
       ];
 
-      const pickColor = () => {
-        if (state.style === 'pop') return rng() < 0.5 ? style.accent : style.accent2;
-        return style.ink;
-      };
+      const pickColor = () => (state.style === "pop" ? (rng() < 0.5 ? style.accent : style.accent2) : style.ink);
 
-      // Helper: guarantee dark core on each required center when using pop accent colors
       const ensurePopCores = (r, c, offsets) => {
-        if (state.style !== 'pop') return;
+        if (state.style !== "pop") return;
         ctx.save();
         ctx.fillStyle = style.ink;
         for (const [dr, dc] of offsets) {
@@ -1414,20 +1409,65 @@
         ctx.restore();
       };
 
-      let charCount = 0;
-
-      // Helper to draw a small arrowhead at (x, y) pointing along angle
-      const drawArrowHead = (x, y, angle, size) => {
+      // --- Organic Hand-Sketch Primitives (never rigid CAD geometry!) ---
+      const sketchEllipse = (cx, cy, rx, ry, rot = 0) => {
+        const steps = 18;
+        const pts = [];
+        const startA = rng() * Math.PI * 2;
+        for (let i = 0; i <= steps + 1; i++) {
+          const a = startA + (i / steps) * Math.PI * 2;
+          const wob = 1 + (rng() - 0.5) * 0.11;
+          const lx = Math.cos(a) * rx * wob;
+          const ly = Math.sin(a) * ry * wob;
+          const x = cx + lx * Math.cos(rot) - ly * Math.sin(rot);
+          const y = cy + lx * Math.sin(rot) + ly * Math.cos(rot);
+          pts.push([x, y]);
+        }
         ctx.beginPath();
-        ctx.moveTo(x - Math.cos(angle - 0.55) * size, y - Math.sin(angle - 0.55) * size);
-        ctx.lineTo(x, y);
-        ctx.lineTo(x - Math.cos(angle + 0.55) * size, y - Math.sin(angle + 0.55) * size);
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        }
         ctx.stroke();
       };
 
+      const sketchBox = (cx, cy, w, h, rot = 0) => {
+        const hw = w * 0.5, hh = h * 0.5;
+        const corners = [
+          [-hw + (rng() - 0.5) * cell * 0.10, -hh + (rng() - 0.5) * cell * 0.10],
+          [ hw + (rng() - 0.5) * cell * 0.10, -hh + (rng() - 0.5) * cell * 0.10],
+          [ hw + (rng() - 0.5) * cell * 0.10,  hh + (rng() - 0.5) * cell * 0.10],
+          [-hw + (rng() - 0.5) * cell * 0.10,  hh + (rng() - 0.5) * cell * 0.10]
+        ].map(([lx, ly]) => [
+          cx + lx * Math.cos(rot) - ly * Math.sin(rot),
+          cy + lx * Math.sin(rot) + ly * Math.cos(rot)
+        ]);
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const p0 = corners[i], p1 = corners[(i + 1) % 4];
+          const midX = (p0[0] + p1[0]) * 0.5 + (rng() - 0.5) * cell * 0.08;
+          const midY = (p0[1] + p1[1]) * 0.5 + (rng() - 0.5) * cell * 0.08;
+          if (i === 0) ctx.moveTo(p0[0], p0[1]);
+          ctx.quadraticCurveTo(midX, midY, p1[0], p1[1]);
+        }
+        ctx.stroke();
+      };
+
+      const drawSketchArrowHead = (x, y, angle, size) => {
+        const spread = 0.52 + (rng() - 0.5) * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(angle - spread) * size, y - Math.sin(angle - spread) * size);
+        ctx.quadraticCurveTo(x - Math.cos(angle) * size * 0.15, y - Math.sin(angle) * size * 0.15, x, y);
+        ctx.lineTo(x - Math.cos(angle + spread) * size * 0.92, y - Math.sin(angle + spread) * size * 0.92);
+        ctx.stroke();
+      };
+
+      let charCount = 0;
+
       if (style.ornaments && doodleProb > 0.05) {
-        // 4A. 3x2 Cat Face (ears [0,0],[0,2], cheeks [1,0],[1,2], :3 mouth [1,1], white [0,1])
-        //     OR 3x2 Crown!
+        // 4A. 3x2 U-shape -> Tilted Sketchy Tin-Can Robot / Messy-Whisker Cat / Cheeky Bear / Crown!
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 2; c++) {
             const req = [[0,0],[0,2],[1,0],[1,1],[1,2]];
@@ -1438,56 +1478,82 @@
               ctx.save();
               ctx.strokeStyle = col;
               ctx.fillStyle = col;
-              ctx.lineWidth = penW * 0.92;
-              ctx.lineCap = 'round';
-              ctx.lineJoin = 'round';
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
 
               const [x00, y00] = cellCenter(r, c);
               const [x02, y02] = cellCenter(r, c + 2);
               const [x10, y10] = cellCenter(r + 1, c);
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const [x12, y12] = cellCenter(r + 1, c + 2);
+              const cx = x11, cy = (y00 + y11) * 0.5;
+              const tilt = (rng() - 0.5) * 0.24; // playful free tilt!
+              const pick = rng();
 
-              const pick4A = rng();
-              if (pick4A < 0.42) {
-                // Tin-Can Robot (3x2): boxy head outline + side bolts + square eyes + grid mouth!
-                const bx = x00 - cell * 0.40, by = y00 - cell * 0.36;
-                const bw = (x02 - x00) + cell * 0.80, bh = (y10 - y00) + cell * 0.72;
-                ctx.lineWidth = penW * 0.68;
-                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, cell * 0.20); ctx.stroke();
-                // Side ear bolts
+              if (pick < 0.36) {
+                // Free-spirited crooked Tin-Can Robot!
+                ctx.lineWidth = penW * 0.64;
+                sketchBox(cx, cy, cell * 2.65, cell * 1.65, tilt);
+                // Tilted little antenna poking off top edge (avoiding white center!)
+                const antDir = rng() < 0.5 ? -1 : 1;
+                const ax = cx + antDir * cell * 0.35, ay = cy - cell * 0.82;
                 ctx.beginPath();
-                ctx.moveTo(bx - cell * 0.14, by + bh * 0.35); ctx.lineTo(bx - cell * 0.14, by + bh * 0.65);
-                ctx.moveTo(bx + bw + cell * 0.14, by + bh * 0.35); ctx.lineTo(bx + bw + cell * 0.14, by + bh * 0.65);
+                ctx.moveTo(ax, ay);
+                ctx.quadraticCurveTo(ax + antDir * cell * 0.12, ay - cell * 0.28, ax + antDir * cell * 0.24, ay - cell * 0.34);
                 ctx.stroke();
-                // Robot square eyes
-                const es = cell * 0.42;
-                ctx.fillRect(x00 - es / 2, y00 - es / 2, es, es);
-                ctx.fillRect(x02 - es / 2, y02 - es / 2, es, es);
-                // Robot mouth bar across row 1
-                ctx.lineWidth = penW * 0.85;
-                ctx.beginPath(); ctx.roundRect(x10 - cell * 0.18, y10 - cell * 0.18, (x12 - x10) + cell * 0.36, cell * 0.36, cell * 0.10); ctx.stroke();
-                for (const [px, py] of [[x10, y10], [x11, y11], [x12, y12]]) {
-                  ctx.beginPath(); ctx.arc(px, py, cell * 0.18, 0, Math.PI * 2); ctx.fill();
-                }
-              } else if (pick4A < 0.76) {
-                // Round Bear / Cat Face with round outline!
-                ctx.lineWidth = penW * 0.68;
-                ctx.beginPath(); ctx.ellipse(x11, y11 - cell * 0.08, cell * 1.38, cell * 0.78, 0, 0, Math.PI * 2); ctx.stroke();
-                for (const [px, py, rad] of [[x00, y00, 0.28], [x02, y02, 0.28], [x10, y10, 0.20], [x12, y12, 0.20]]) {
-                  ctx.beginPath(); ctx.arc(px, py, cell * rad, 0, Math.PI * 2); ctx.fill();
-                }
-                ctx.lineWidth = penW * 0.85;
+                ctx.beginPath(); ctx.arc(ax + antDir * cell * 0.26, ay - cell * 0.36, cell * 0.10, 0, Math.PI * 2); ctx.fill();
+                // Asymmetrical quirky robot eyes (one square, one round or tilted!)
+                ctx.fillRect(x00 - cell * 0.20, y00 - cell * 0.19, cell * 0.40, cell * 0.38);
+                ctx.beginPath(); ctx.arc(x02, y02, cell * 0.21, 0, Math.PI * 2); ctx.fill();
+                // Sketchy zigzag robot mouth across row 1
+                ctx.lineWidth = penW * 0.86;
                 ctx.beginPath();
-                ctx.moveTo(x11 - cell * 0.26, y11 - cell * 0.04);
-                ctx.quadraticCurveTo(x11 - cell * 0.13, y11 + cell * 0.22, x11, y11);
-                ctx.quadraticCurveTo(x11 + cell * 0.13, y11 + cell * 0.22, x11 + cell * 0.26, y11 - cell * 0.04);
+                ctx.moveTo(x10 - cell * 0.14, y10);
+                ctx.lineTo(x10 + cell * 0.30, y10 + cell * 0.16);
+                ctx.lineTo(x11, y11 - cell * 0.12);
+                ctx.lineTo(x12 - cell * 0.30, y12 + cell * 0.16);
+                ctx.lineTo(x12 + cell * 0.14, y12);
+                ctx.stroke();
+                for (const [px, py] of [[x10,y10],[x11,y11],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.17, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (pick < 0.72) {
+                // Free-spirited Sketchy Cat with Whiskers & Tilted Head!
+                ctx.lineWidth = penW * 0.62;
+                sketchEllipse(cx, cy + cell * 0.14, cell * 1.32, cell * 0.76, tilt);
+                // Pointy hand-drawn ears at (0,0) and (0,2)
+                ctx.lineWidth = penW * 0.82;
+                const er = cell * 0.28;
+                ctx.beginPath();
+                ctx.moveTo(x00 - er, y00 + er * 0.6); ctx.lineTo(x00 - er * 0.1, y00 - er * 0.85); ctx.lineTo(x00 + er, y00 + er * 0.5);
+                ctx.moveTo(x02 - er, y02 + er * 0.5); ctx.lineTo(x02 + er * 0.1, y02 - er * 0.85); ctx.lineTo(x02 + er, y02 + er * 0.6);
+                ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x02,y02],[x10,y10],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.19, 0, Math.PI * 2); ctx.fill();
+                }
+                // Cute :3 mouth & tiny whiskers
+                ctx.beginPath();
+                ctx.moveTo(x11 - cell * 0.24, y11 - cell * 0.04);
+                ctx.quadraticCurveTo(x11 - cell * 0.12, y11 + cell * 0.22, x11, y11);
+                ctx.quadraticCurveTo(x11 + cell * 0.12, y11 + cell * 0.22, x11 + cell * 0.24, y11 - cell * 0.04);
+                ctx.stroke();
+                ctx.lineWidth = penW * 0.45;
+                ctx.beginPath();
+                ctx.moveTo(x10 - cell * 0.36, y10 - cell * 0.06); ctx.lineTo(x10 - cell * 0.62, y10 - cell * 0.14);
+                ctx.moveTo(x10 - cell * 0.36, y10 + cell * 0.10); ctx.lineTo(x10 - cell * 0.60, y10 + cell * 0.18);
+                ctx.moveTo(x12 + cell * 0.36, y12 - cell * 0.06); ctx.lineTo(x12 + cell * 0.62, y12 - cell * 0.14);
+                ctx.moveTo(x12 + cell * 0.36, y12 + cell * 0.10); ctx.lineTo(x12 + cell * 0.60, y12 + cell * 0.18);
                 ctx.stroke();
               } else {
-                // Cute mini crown
+                // Playful hand-drawn Ghost / Crown!
+                ctx.lineWidth = penW * 0.80;
                 ctx.beginPath();
-                ctx.moveTo(x10, y10); ctx.lineTo(x00, y00); ctx.lineTo(x11, y11 - cell * 0.1);
-                ctx.lineTo(x02, y02); ctx.lineTo(x12, y12); ctx.closePath(); ctx.stroke();
+                ctx.moveTo(x10 - cell * 0.18, y10 + cell * 0.2);
+                ctx.lineTo(x00 - cell * 0.08, y00 - cell * 0.16);
+                ctx.quadraticCurveTo(cx, y11 - cell * 0.22, x02 + cell * 0.08, y02 - cell * 0.16);
+                ctx.lineTo(x12 + cell * 0.18, y12 + cell * 0.2);
+                ctx.quadraticCurveTo(x11, y11 + cell * 0.32, x10 - cell * 0.18, y10 + cell * 0.2);
+                ctx.stroke();
                 for (const [px, py] of [[x00,y00],[x02,y02],[x10,y10],[x11,y11],[x12,y12]]) {
                   ctx.beginPath(); ctx.arc(px, py, cell * 0.18, 0, Math.PI * 2); ctx.fill();
                 }
@@ -1498,7 +1564,7 @@
           }
         }
 
-        // 4B. 2x2 Clusters -> Cute 4-petal Flower / Ribbon Bow / Mini Cloud!
+        // 4B. 2x2 Clusters -> AI Custom Icon / Tilted Mini Robot / Sketchy Flower / Little Ghost!
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 1; c++) {
             const req = [[0,0],[0,1],[1,0],[1,1]];
@@ -1509,9 +1575,9 @@
               ctx.save();
               ctx.strokeStyle = col;
               ctx.fillStyle = col;
-              ctx.lineWidth = penW * 0.90;
-              ctx.lineCap = 'round';
-              ctx.lineJoin = 'round';
+              ctx.lineWidth = penW * 0.84;
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
 
               const [x00, y00] = cellCenter(r, c);
               const [x01, y01] = cellCenter(r, c + 1);
@@ -1519,71 +1585,65 @@
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const mx = (x00 + x11) * 0.5;
               const my = (y00 + y11) * 0.5;
-              const kind = rng();
+              const tilt = (rng() - 0.5) * 0.30;
 
-              if (state.customIcons && state.customIcons.length > 0 && rng() < 0.58) {
-                // Draw AI-generated custom theme vector icon inside the 2x2 block!
+              if (state.customIcons && state.customIcons.length > 0 && rng() < 0.55) {
                 const icon = state.customIcons[Math.floor(rng() * state.customIcons.length)];
                 const bx = (QUIET_ZONE + c) * cell;
                 const by = (QUIET_ZONE + r) * cell;
                 const bw = cell * 2;
                 if (icon && Array.isArray(icon.strokes)) {
-                  ctx.lineWidth = penW * 0.85;
+                  ctx.lineWidth = penW * 0.82;
                   for (const poly of icon.strokes) {
                     if (!Array.isArray(poly) || poly.length < 2) continue;
                     ctx.beginPath();
                     ctx.moveTo(bx + poly[0][0] * bw, by + poly[0][1] * bw);
-                    for (let k = 1; k < poly.length; k++) {
-                      ctx.lineTo(bx + poly[k][0] * bw, by + poly[k][1] * bw);
-                    }
+                    for (let k = 1; k < poly.length; k++) ctx.lineTo(bx + poly[k][0] * bw, by + poly[k][1] * bw);
                     ctx.stroke();
                   }
                 }
-                // Guarantee clean dark cores at the 4 required module centers so 100% scannable!
                 for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
-                  ctx.beginPath();
-                  ctx.arc(px, py, Math.max(penW * 0.48, cell * 0.19), 0, Math.PI * 2);
-                  ctx.fill();
+                  ctx.beginPath(); ctx.arc(px, py, Math.max(penW * 0.48, cell * 0.19), 0, Math.PI * 2); ctx.fill();
                 }
                 ctx.restore();
                 ensurePopCores(r, c, req);
                 continue;
               }
 
-              if (kind < 0.40) {
-                // Cute 4-petal flower
+              const kind = rng();
+              if (kind < 0.32) {
+                // Tilted Mini Tin-Can Robot (2x2)!
+                ctx.lineWidth = penW * 0.62;
+                sketchBox(mx, my, cell * 1.66, cell * 1.62, tilt);
+                for (const [px, py] of [[x00,y00],[x01,y01]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.lineWidth = penW * 1.05;
+                ctx.beginPath();
+                ctx.moveTo(x10 - cell * 0.06, y10);
+                ctx.quadraticCurveTo(mx, y10 + (rng() - 0.5) * cell * 0.26, x11 + cell * 0.06, y11);
+                ctx.stroke();
+              } else if (kind < 0.62) {
+                // Hand-drawn Daisy / 4-petal Flower (varied petal sizes!)
                 for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
                   ctx.beginPath();
-                  ctx.arc(px, py, cell * 0.28, 0, Math.PI * 2);
+                  ctx.ellipse(px, py, cell * (0.26 + rng() * 0.06), cell * (0.23 + rng() * 0.06), rng() * Math.PI, 0, Math.PI * 2);
                   ctx.fill();
                 }
                 ctx.fillStyle = style.bg;
-                ctx.beginPath();
-                ctx.arc(mx, my, cell * 0.18, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (kind < 0.72) {
-                // Cute ribbon bow
-                ctx.beginPath();
-                ctx.moveTo(mx, my);
-                ctx.bezierCurveTo(x00 - cell * 0.2, y00 - cell * 0.2, x10 - cell * 0.2, y10 + cell * 0.2, mx, my);
-                ctx.bezierCurveTo(x01 + cell * 0.2, y01 - cell * 0.2, x11 + cell * 0.2, y11 + cell * 0.2, mx, my);
-                ctx.stroke();
-                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
-                  ctx.beginPath();
-                  ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2);
-                  ctx.fill();
-                }
+                ctx.beginPath(); ctx.arc(mx, my, cell * 0.18, 0, Math.PI * 2); ctx.fill();
               } else {
-                // Cute Mini Tin-Can Robot (2x2) with boxy outline + eyes + mouth bar!
-                const bx = x00 - cell * 0.34, by = y00 - cell * 0.34;
-                const bw = (x01 - x00) + cell * 0.68, bh = (y10 - y00) + cell * 0.68;
-                ctx.lineWidth = penW * 0.66;
-                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, cell * 0.18); ctx.stroke();
-                for (const [px, py] of [[x00, y00], [x01, y01]]) {
-                  ctx.beginPath(); ctx.arc(px, py, cell * 0.21, 0, Math.PI * 2); ctx.fill();
+                // Cute Little Tilted Ghost / Alien Face!
+                ctx.lineWidth = penW * 0.62;
+                sketchEllipse(mx, my, cell * 0.90, cell * 0.88, tilt);
+                for (const [px, py] of [[x00,y00],[x01,y01]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
                 }
-                ctx.lineWidth = penW * 1.15;
-                ctx.beginPath(); ctx.moveTo(x10 - cell * 0.06, y10); ctx.lineTo(x11 + cell * 0.06, y11); ctx.stroke();
+                ctx.lineWidth = penW * 0.95;
+                ctx.beginPath();
+                ctx.moveTo(x10, y10);
+                ctx.quadraticCurveTo(mx, y10 + cell * 0.28, x11, y11);
+                ctx.stroke();
               }
               ctx.restore();
               ensurePopCores(r, c, req);
@@ -1591,7 +1651,7 @@
           }
         }
 
-        // 4C. V-Triangle Smiley Face :) ([0,0], [0,2], [1,1] with [0,1] white!)
+        // 4C. V-Triangle (3 cells) -> Free-Spirited Sketchy Faces (tilted, hair curl, wink, :D, :P!)
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 2; c++) {
             const req = [[0,0],[0,2],[1,1]];
@@ -1602,50 +1662,70 @@
               ctx.save();
               ctx.strokeStyle = col;
               ctx.fillStyle = col;
-              ctx.lineWidth = penW * 0.90;
-              ctx.lineCap = 'round';
-              ctx.lineJoin = 'round';
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
 
               const [x00, y00] = cellCenter(r, c);
               const [x02, y02] = cellCenter(r, c + 2);
               const [x11, y11] = cellCenter(r + 1, c + 1);
+              const cx = (x00 + x02) * 0.5, cy = (y00 + y11) * 0.5;
+              const tilt = (rng() - 0.5) * 0.34; // super playful tilt!
 
-              // Cute eyes (either dots or happy ^ ^)
-              if (rng() < 0.5) {
+              // Wobbly sketchy face outline
+              ctx.lineWidth = penW * 0.58;
+              sketchEllipse(cx, cy, cell * 1.38, cell * 0.88, tilt);
+
+              // Optional cute messy hair tuft / curl on top edge!
+              if (rng() < 0.55) {
+                const hx = cx + (rng() - 0.5) * cell * 0.4, hy = cy - cell * 0.86;
                 ctx.beginPath();
-                ctx.arc(x00, y00, cell * 0.21, 0, Math.PI * 2);
-                ctx.arc(x02, y02, cell * 0.21, 0, Math.PI * 2);
-                ctx.fill();
-              } else {
+                ctx.moveTo(hx - cell * 0.14, hy + cell * 0.04);
+                ctx.quadraticCurveTo(hx, hy - cell * 0.34, hx + cell * 0.20, hy - cell * 0.10);
+                ctx.stroke();
+              }
+
+              // Varied expressive eyes (wink / happy ^ ^ / dot / quirky)
+              const expr = rng();
+              ctx.lineWidth = penW * 0.86;
+              if (expr < 0.34) {
+                // Wink ;)
+                ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                const e = cell * 0.20;
+                ctx.beginPath(); ctx.moveTo(x02 - e, y02 - e * 0.7); ctx.lineTo(x02 + e * 0.8, y02); ctx.lineTo(x02 - e, y02 + e * 0.7); ctx.stroke();
+              } else if (expr < 0.68) {
+                // Happy ^ ^
                 const e = cell * 0.22;
                 ctx.beginPath();
                 ctx.moveTo(x00 - e, y00 + e * 0.4); ctx.quadraticCurveTo(x00, y00 - e * 0.9, x00 + e, y00 + e * 0.4);
                 ctx.moveTo(x02 - e, y02 + e * 0.4); ctx.quadraticCurveTo(x02, y02 - e * 0.9, x02 + e, y02 + e * 0.4);
                 ctx.stroke();
+              } else {
+                // Cute glossy dots
+                ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x02, y02, cell * 0.20, 0, Math.PI * 2); ctx.fill();
               }
-              // Cute thin round face outline wrapping around the 3x2 smiley!
-              ctx.lineWidth = penW * 0.62;
-              ctx.beginPath();
-              ctx.ellipse((x00 + x02) * 0.5, (y00 + y11) * 0.5, cell * 1.42, cell * 0.92, 0, 0, Math.PI * 2);
-              ctx.stroke();
-              // Cute curved smile passing right through (x11, y11)
-              ctx.lineWidth = penW * 0.90;
-              ctx.beginPath();
-              ctx.moveTo(x11 - cell * 0.42, y11 - cell * 0.14);
-              ctx.quadraticCurveTo(x11, y11 + cell * 0.22, x11 + cell * 0.42, y11 - cell * 0.14);
-              ctx.stroke();
+
+              // Varied mouth (big grin, tilted smirk, cute o-mouth)
+              if (rng() < 0.72) {
+                ctx.beginPath();
+                ctx.moveTo(x11 - cell * 0.38, y11 - cell * 0.14);
+                ctx.quadraticCurveTo(x11 + (rng() - 0.5) * cell * 0.16, y11 + cell * 0.26, x11 + cell * 0.38, y11 - cell * 0.12);
+                ctx.stroke();
+              } else {
+                ctx.beginPath(); ctx.arc(x11, y11, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+              }
               ctx.restore();
               ensurePopCores(r, c, req);
             }
           }
         }
 
-        // 4D. 3-Cell L-Shape Curved Hand-Drawn Arrows (4 orientations: ↳, ↲, ⤵, ↴)
+        // 4D. 3-Cell L-Shapes -> Swooping Free-Hand Curved Arrows OR Little Baby Chick!
         const L_SHAPES = [
-          { req: [[0,0],[1,0],[1,1]], clear: [0,1], start: [0,0], ctrl: [1,0], end: [1,1], ang: 0 },
-          { req: [[0,1],[1,0],[1,1]], clear: [0,0], start: [0,1], ctrl: [1,1], end: [1,0], ang: Math.PI },
-          { req: [[0,0],[0,1],[1,1]], clear: [1,0], start: [0,0], ctrl: [0,1], end: [1,1], ang: Math.PI / 2 },
-          { req: [[0,0],[0,1],[1,0]], clear: [1,1], start: [0,1], ctrl: [0,0], end: [1,0], ang: Math.PI / 2 }
+          { req: [[0,0],[1,0],[1,1]], clear: [0,1], start: [0,0], ctrl: [1,0], end: [1,1], ang: 0, isChick: true },
+          { req: [[0,1],[1,0],[1,1]], clear: [0,0], start: [0,1], ctrl: [1,1], end: [1,0], ang: Math.PI, isChick: false },
+          { req: [[0,0],[0,1],[1,1]], clear: [1,0], start: [0,0], ctrl: [0,1], end: [1,1], ang: Math.PI / 2, isChick: false },
+          { req: [[0,0],[0,1],[1,0]], clear: [1,1], start: [0,1], ctrl: [0,0], end: [1,0], ang: Math.PI / 2, isChick: false }
         ];
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 1; c++) {
@@ -1659,20 +1739,31 @@
                 const col = pickColor();
                 ctx.save();
                 ctx.strokeStyle = col;
-                ctx.lineWidth = penW * 0.92;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
+                ctx.fillStyle = col;
+                ctx.lineWidth = penW * 0.88;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
 
                 const [sx, sy] = cellCenter(r + sh.start[0], c + sh.start[1]);
                 const [kx, ky] = cellCenter(r + sh.ctrl[0], c + sh.ctrl[1]);
                 const [ex, ey] = cellCenter(r + sh.end[0], c + sh.end[1]);
 
-                ctx.beginPath();
-                ctx.moveTo(sx, sy);
-                ctx.lineTo(kx, ky);
-                ctx.lineTo(ex, ey);
-                ctx.stroke();
-                drawArrowHead(ex, ey, sh.ang, cell * 0.30);
+                if (sh.isChick && rng() < 0.38) {
+                  // Cute little hand-drawn chick facing right!
+                  ctx.beginPath(); ctx.arc(sx, sy, cell * 0.28, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.ellipse((kx + ex) * 0.5, ky, cell * 0.68, cell * 0.34, (rng() - 0.5) * 0.16, 0, Math.PI * 2); ctx.fill();
+                  ctx.lineWidth = penW * 0.65;
+                  ctx.beginPath(); ctx.moveTo(sx + cell * 0.26, sy - cell * 0.06); ctx.lineTo(sx + cell * 0.46, sy + cell * 0.02); ctx.lineTo(sx + cell * 0.24, sy + cell * 0.10); ctx.stroke();
+                } else {
+                  // Swooping organic hand-drawn curved arrow (NOT a 90-deg rigid corner!)
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.quadraticCurveTo(kx + (rng() - 0.5) * cell * 0.14, ky + (rng() - 0.5) * cell * 0.14, ex, ey);
+                  ctx.stroke();
+                  // Guarantee corner center (kx, ky) is softly covered along the swoop
+                  ctx.beginPath(); ctx.arc(kx, ky, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+                  drawSketchArrowHead(ex, ey, sh.ang + (rng() - 0.5) * 0.24, cell * 0.30);
+                }
                 ctx.restore();
                 ensurePopCores(r, c, sh.req);
                 break;
@@ -1682,19 +1773,43 @@
         }
       }
 
-      // 4E. Horizontal Wavy Underlines (len >= 3) with optional cute end-arrow
+      // 4E. Horizontal Runs (len >= 3) -> Playful Fish ><> OR Free-Hand Wavy Arrow!
       ctx.save();
       ctx.strokeStyle = style.ink;
-      ctx.lineWidth = penW * 0.90;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.fillStyle = style.ink;
+      ctx.lineWidth = penW * 0.88;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       for (let r = 0; r < qrSize; r++) {
         let c = 0;
         while (c < qrSize) {
           if (isAvailBlack(r, c)) {
             let end = c;
             while (end + 1 < qrSize && isAvailBlack(r, end + 1)) end++;
-            if (end - c + 1 >= 3) {
+            const runLen = end - c + 1;
+            if (runLen === 3 && style.ornaments && rng() < 0.42) {
+              // Cute swimming hand-drawn fish (randomly facing left or right!)
+              for (let k = c; k <= end; k++) used[r][k] = 1;
+              const flip = rng() < 0.5 ? 1 : -1;
+              const [x0, y0] = cellCenter(r, flip === 1 ? c : end);
+              const [x1, y1] = cellCenter(r, c + 1);
+              const [x2, y2] = cellCenter(r, flip === 1 ? end : c);
+              ctx.lineWidth = penW * 0.72;
+              ctx.beginPath();
+              ctx.moveTo(x0 - flip * cell * 0.30, y0);
+              ctx.quadraticCurveTo((x0 + x1) * 0.5, y0 - cell * 0.42, x2 - flip * cell * 0.10, y2);
+              ctx.quadraticCurveTo((x0 + x1) * 0.5, y0 + cell * 0.42, x0 - flip * cell * 0.30, y0);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(x2 - flip * cell * 0.10, y2);
+              ctx.lineTo(x2 + flip * cell * 0.28, y2 - cell * 0.26);
+              ctx.lineTo(x2 + flip * cell * 0.28, y2 + cell * 0.26);
+              ctx.closePath(); ctx.fill();
+              ctx.beginPath(); ctx.arc(x0, y0, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(x1, y1, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+              charCount++;
+            } else if (runLen >= 3) {
+              ctx.lineWidth = penW * 0.88;
               ctx.beginPath();
               for (let k = c; k <= end; k++) {
                 used[r][k] = 1;
@@ -1702,14 +1817,14 @@
                 if (k === c) ctx.moveTo(x, y);
                 else {
                   const [prevX] = cellCenter(r, k - 1);
-                  const amp = ((k % 2 === 0 ? 1 : -1) * cell * 0.14);
+                  const amp = ((k % 2 === 0 ? 1 : -1) * cell * (0.14 + rng() * 0.08));
                   ctx.quadraticCurveTo((prevX + x) * 0.5, y + amp, x, y);
                 }
               }
               ctx.stroke();
-              if (style.ornaments && rng() < 0.35) {
+              if (style.ornaments && rng() < 0.45) {
                 const [ex, ey] = cellCenter(r, end);
-                drawArrowHead(ex, ey, 0, cell * 0.28);
+                drawSketchArrowHead(ex, ey, (rng() - 0.5) * 0.25, cell * 0.28);
               }
               charCount++;
             }
@@ -1719,33 +1834,40 @@
       }
       ctx.restore();
 
-      // 4F. 2-Cell Pairs (Diagonal Music Note ♪, Horizontal Arrow/Eyes, Vertical Exclamation !)
+      // 4F. 2-Cell Pairs (Diagonal Music Note ♪ / Leaf, Horizontal Swoop Arrow / Eyes / Mini Face, Vertical ! / Candle)
       if (style.ornaments && doodleProb > 0.1) {
-        // Diagonal Music Note ♪ ([0,1], [1,0] with [0,0] & [1,1] white)
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 1; c++) {
             if (isAvailBlack(r, c + 1) && isAvailBlack(r + 1, c) && isWhiteCell(r, c) && isWhiteCell(r + 1, c + 1)) {
-              if (rng() < 0.75 * doodleProb) {
+              if (rng() < 0.78 * doodleProb) {
                 markUsed(r, c, [[0,1],[1,0]]);
                 charCount++;
                 const col = pickColor();
                 ctx.save();
                 ctx.strokeStyle = col;
                 ctx.fillStyle = col;
-                ctx.lineWidth = penW * 0.85;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
+                ctx.lineWidth = penW * 0.84;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
                 const [x01, y01] = cellCenter(r, c + 1);
                 const [x10, y10] = cellCenter(r + 1, c);
-                // Note head at (1,0), stem & cute flag curving to (0,1)
-                ctx.beginPath();
-                ctx.ellipse(x10, y10, cell * 0.25, cell * 0.20, -0.35, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.beginPath();
-                ctx.moveTo(x10 + cell * 0.16, y10 - cell * 0.08);
-                ctx.lineTo(x01 - cell * 0.12, y01 - cell * 0.18);
-                ctx.quadraticCurveTo(x01 + cell * 0.26, y01 - cell * 0.02, x01 + cell * 0.10, y01 + cell * 0.24);
-                ctx.stroke();
+                if (rng() < 0.6) {
+                  // Tilted Music Note ♪
+                  ctx.beginPath(); ctx.ellipse(x10, y10, cell * 0.25, cell * 0.19, -0.4, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath();
+                  ctx.moveTo(x10 + cell * 0.15, y10 - cell * 0.06);
+                  ctx.quadraticCurveTo((x10 + x01) * 0.5 - cell * 0.10, (y10 + y01) * 0.5, x01 - cell * 0.10, y01 - cell * 0.18);
+                  ctx.quadraticCurveTo(x01 + cell * 0.28, y01 - cell * 0.02, x01 + cell * 0.08, y01 + cell * 0.24);
+                  ctx.stroke();
+                } else {
+                  // Shooting star / diagonal swoosh!
+                  ctx.beginPath();
+                  ctx.moveTo(x10 - cell * 0.12, y10 + cell * 0.12);
+                  ctx.quadraticCurveTo((x10 + x01) * 0.5, (y10 + y01) * 0.5 - cell * 0.18, x01, y01);
+                  ctx.stroke();
+                  ctx.beginPath(); ctx.arc(x01, y01, cell * 0.22, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(x10, y10, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+                }
                 ctx.restore();
                 ensurePopCores(r, c, [[0,1],[1,0]]);
               }
@@ -1753,41 +1875,44 @@
           }
         }
 
-        // Horizontal 2-cell pairs -> cute mini arrow → / happy eyes ^ ^ / mini bow
+        // Horizontal 2-cell pairs (varied left/right arrows, tilted mini-face, wavy scribble)
         for (let r = 0; r < qrSize; r++) {
           for (let c = 0; c < qrSize - 1; c++) {
-            if (isAvailBlack(r, c) && isAvailBlack(r, c + 1) && rng() < 0.75 * doodleProb) {
+            if (isAvailBlack(r, c) && isAvailBlack(r, c + 1) && rng() < 0.78 * doodleProb) {
               markUsed(r, c, [[0,0],[0,1]]);
               charCount++;
               const col = pickColor();
               ctx.save();
               ctx.strokeStyle = col;
               ctx.fillStyle = col;
-              ctx.lineWidth = penW * 0.88;
-              ctx.lineCap = 'round';
-              ctx.lineJoin = 'round';
+              ctx.lineWidth = penW * 0.84;
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
               const [x1, y1] = cellCenter(r, c);
               const [x2, y2] = cellCenter(r, c + 1);
               const kind = rng();
-              if (kind < 0.42) {
-                // Cute mini arrow ->
+              if (kind < 0.40) {
+                // Swooping arrow pointing EITHER left or right!
+                const goRight = rng() < 0.5;
+                const sx = goRight ? x1 - cell * 0.10 : x2 + cell * 0.10;
+                const ex = goRight ? x2 + cell * 0.10 : x1 - cell * 0.10;
                 ctx.beginPath();
-                ctx.moveTo(x1 - cell * 0.10, y1);
-                ctx.quadraticCurveTo((x1 + x2) * 0.5, y1 + (rng() - 0.5) * cell * 0.18, x2 + cell * 0.08, y2);
+                ctx.moveTo(sx, y1);
+                ctx.quadraticCurveTo((x1 + x2) * 0.5, y1 + (rng() - 0.5) * cell * 0.34, ex, y2);
                 ctx.stroke();
-                drawArrowHead(x2 + cell * 0.08, y2, 0, cell * 0.26);
-              } else if (kind < 0.72) {
-                // Cute twin happy eyes ^ ^
+                drawSketchArrowHead(ex, y2, (goRight ? 0 : Math.PI) + (rng() - 0.5) * 0.25, cell * 0.26);
+              } else if (kind < 0.68) {
+                // Cute tilted happy eyes ^ ^
                 const e = cell * 0.22;
                 ctx.beginPath();
                 ctx.moveTo(x1 - e, y1 + e * 0.35); ctx.quadraticCurveTo(x1, y1 - e * 0.85, x1 + e, y1 + e * 0.35);
                 ctx.moveTo(x2 - e, y2 + e * 0.35); ctx.quadraticCurveTo(x2, y2 - e * 0.85, x2 + e, y2 + e * 0.35);
                 ctx.stroke();
               } else {
-                // Cute tiny infinity/wave ~
+                // Playful hand-drawn squiggle ~
                 ctx.beginPath();
-                ctx.moveTo(x1 - cell * 0.15, y1 + cell * 0.06);
-                ctx.bezierCurveTo(x1 + cell * 0.15, y1 - cell * 0.28, x2 - cell * 0.15, y2 + cell * 0.28, x2 + cell * 0.15, y2 - cell * 0.06);
+                ctx.moveTo(x1 - cell * 0.16, y1 + cell * 0.08);
+                ctx.bezierCurveTo(x1 + cell * 0.18, y1 - cell * 0.30, x2 - cell * 0.18, y2 + cell * 0.30, x2 + cell * 0.16, y2 - cell * 0.08);
                 ctx.stroke();
               }
               ctx.restore();
@@ -1796,37 +1921,36 @@
           }
         }
 
-        // Vertical 2-cell pairs -> cute Exclamation ! or Down-Arrow ↓
+        // Vertical 2-cell pairs (tilted !, up or down swooping arrow!)
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize; c++) {
-            if (isAvailBlack(r, c) && isAvailBlack(r + 1, c) && rng() < 0.72 * doodleProb) {
+            if (isAvailBlack(r, c) && isAvailBlack(r + 1, c) && rng() < 0.74 * doodleProb) {
               markUsed(r, c, [[0,0],[1,0]]);
               charCount++;
               const col = pickColor();
               ctx.save();
               ctx.strokeStyle = col;
               ctx.fillStyle = col;
-              ctx.lineWidth = penW * 0.88;
-              ctx.lineCap = 'round';
-              ctx.lineJoin = 'round';
+              ctx.lineWidth = penW * 0.86;
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
               const [x1, y1] = cellCenter(r, c);
               const [x2, y2] = cellCenter(r + 1, c);
-              if (rng() < 0.55) {
-                // Cute exclamation mark !
-                ctx.beginPath();
-                ctx.moveTo(x1, y1 - cell * 0.24);
-                ctx.lineTo(x1, y1 + cell * 0.32);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(x2, y2, cell * 0.20, 0, Math.PI * 2);
-                ctx.fill();
+              if (rng() < 0.50) {
+                // Playful tilted exclamation !
+                const lean = (rng() - 0.5) * cell * 0.18;
+                ctx.beginPath(); ctx.moveTo(x1 + lean, y1 - cell * 0.24); ctx.lineTo(x1 - lean * 0.4, y1 + cell * 0.30); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x2, y2, cell * 0.20, 0, Math.PI * 2); ctx.fill();
               } else {
-                // Cute mini down arrow ↓
+                // Swooping arrow pointing EITHER up or down!
+                const goDown = rng() < 0.6;
+                const sy = goDown ? y1 - cell * 0.10 : y2 + cell * 0.10;
+                const ey = goDown ? y2 + cell * 0.10 : y1 - cell * 0.10;
                 ctx.beginPath();
-                ctx.moveTo(x1, y1 - cell * 0.10);
-                ctx.quadraticCurveTo(x1 + (rng() - 0.5) * cell * 0.18, (y1 + y2) * 0.5, x2, y2 + cell * 0.08);
+                ctx.moveTo(x1, sy);
+                ctx.quadraticCurveTo(x1 + (rng() - 0.5) * cell * 0.34, (y1 + y2) * 0.5, x2, ey);
                 ctx.stroke();
-                drawArrowHead(x2, y2 + cell * 0.08, Math.PI / 2, cell * 0.26);
+                drawSketchArrowHead(x2, ey, (goDown ? Math.PI / 2 : -Math.PI / 2) + (rng() - 0.5) * 0.25, cell * 0.26);
               }
               ctx.restore();
               ensurePopCores(r, c, [[0,0],[1,0]]);
