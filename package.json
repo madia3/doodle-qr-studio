@@ -1,0 +1,12 @@
+{
+  "name": "doodle-qr-studio",
+  "version": "1.0.0",
+  "description": "Hand-drawn Korean+English Doodle QR Code Studio with Pattern-to-Character matching and Gemini AI hybrid design",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

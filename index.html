@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낙서 QR 스튜디오 — Doodle QR Studio</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--background); color: var(--foreground);
+      line-height: 1.45; -webkit-font-smoothing: antialiased;
+    }
+    .max-w-5xl { max-width: 1024px; margin: 0 auto; padding: 14px; }
+    .space-y-4 > * + * { margin-top: 14px; }
+    .space-y-3 > * + * { margin-top: 10px; }
+    .space-y-2\.5 > * + * { margin-top: 9px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    header p { margin: 3px 0 0; font-size: 12px; color: var(--muted-foreground); }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 10px; }
+    .gap-5 { gap: 16px; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: 1fr; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (min-width: 900px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:order-1 { order: 1; }
+      .lg\:order-2 { order: 2; }
+    }
+    .rounded-xl { border-radius: 14px; }
+    .rounded-lg { border-radius: 10px; }
+    .rounded-md { border-radius: 7px; }
+    .rounded-full { border-radius: 9999px; }
+    .bg-white { background: #ffffff; }
+    .bg-\[var\(--card\)\] { background: var(--card); }
+    .bg-\[var\(--background\)\] { background: var(--background); }
+    .bg-\[var\(--secondary\)\] { background: var(--secondary); }
+    .bg-\[var\(--primary\)\] { background: var(--primary); }
+    .bg-\[var\(--success\)\] { background: var(--success); }
+    .bg-\[var\(--warning\)\] { background: var(--warning); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .border { border: 1px solid var(--border); }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .border-\[var\(--error\)\] { border-color: var(--error); }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 14px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+    .px-4 { padding-left: 14px; padding-right: 14px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 5px; padding-bottom: 5px; }
+    .py-1\.5 { padding-top: 7px; padding-bottom: 7px; }
+    .py-2 { padding-top: 9px; padding-bottom: 9px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .pt-0\.5 { padding-top: 3px; }
+    .pt-1 { padding-top: 4px; }
+    .pt-2 { padding-top: 10px; }
+    .mt-0\.5 { margin-top: 2px; }
+    .mt-3 { margin-top: 10px; }
+    .w-full { width: 100%; }
+    .w-8 { width: 32px; }
+    .h-8 { height: 32px; }
+    .w-2\.5 { width: 10px; }
+    .h-2\.5 { height: 10px; }
+    .w-10 { width: 40px; }
+    .max-w-\[460px\] { max-width: 440px; }
+    .max-w-\[190px\] { max-width: 190px; }
+    .max-w-full { max-width: 100%; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+    .overflow-hidden { overflow: hidden; }
+    .shadow-sm { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .block { display: block; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .resize-none { resize: none; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; }
+    button { font: inherit; border: 1px solid transparent; }
+    input[type="text"], input[type="password"], textarea, select {
+      font: inherit; outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    input[type="range"] { accent-color: var(--primary); }
+    #qrCanvas { width: 100% !important; height: auto !important; display: block; }
+    .doodle-canvas-wrap {
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-4 sm:py-6 space-y-4">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm select-none">QR</span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">낙서 QR 스튜디오</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          Gemini AI 하이브리드 · 주소만 넣으면 맞춤 한·영 문구 + 전용 손그림 캐릭터까지 자동 생성
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnShuffle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer">
+          다시 섞기
+        </button>
+        <button id="btnDownload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          PNG 저장
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Gemini API Key & AI Design Bar (placed at very top for mobile keyboard comfort) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <label for="inputApiKey" class="text-xs font-bold">🔑 Gemini API 키 (AQ. 키 입력)</label>
+        <span id="keySavedBadge" class="text-[11px] text-[var(--muted-foreground)]">이 브라우저 세션에만 임시 보관</span>
+      </div>
+      <div class="flex gap-2">
+        <input
+          id="inputApiKey"
+          type="password"
+          autocomplete="off"
+          placeholder="AQ. 또는 AIza... API 키를 붙여넣으세요"
+          class="flex-1 min-w-0 px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        />
+        <button id="btnTopAiGo" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
+          ✨ AI 생성
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Preview (Top on mobile) -->
+      <section class="lg:col-span-7 lg:order-2 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="verifyDot" class="w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0"></span>
+            <span id="verifyTitle" class="text-xs sm:text-sm font-semibold truncate">실제 QR 디코딩 검증 성공</span>
+          </div>
+          <div id="verifyDetail" class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-full">
+            HTTPS://TROVEVOX.COM
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center doodle-canvas-wrap">
+          <div class="w-full max-w-[460px] aspect-square rounded-xl overflow-hidden shadow-sm border border-[var(--border)] bg-white">
+            <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
+          </div>
+          <div class="w-full max-w-[460px] mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span id="maskStats">V3 (29×29) · 최적 마스크 #0</span>
+            <span>지금 바로 폰 카메라로 찍어보세요!</span>
+          </div>
+        </div>
+
+        <div id="errorBox" class="hidden bg-[var(--card)] border border-[var(--error)] rounded-xl px-4 py-3 text-xs text-[var(--error)]"></div>
+      </section>
+
+      <!-- Controls -->
+      <section class="lg:col-span-5 lg:order-1 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <!-- Gemini AI Auto-Design Panel -->
+          <div class="rounded-xl p-3 bg-[var(--secondary)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold flex items-center gap-1.5">✨ Gemini AI 자동 디자인</span>
+              <span id="aiStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">대기 중</span>
+            </div>
+            <input
+              id="inputAiPrompt"
+              type="text"
+              value="귀여운 보물창고 느낌, 한영 섞어서"
+              placeholder="원하는 분위기·키워드 (예: 감성 카페, 귀여운 보물창고)"
+              class="w-full px-3 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            />
+            <button id="btnAiDesign" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+              ✨ AI로 문구 + 맞춤 캐릭터 자동 생성
+            </button>
+            <div id="aiIconChips" class="hidden flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div id="aiNote" class="hidden text-[11px] text-[var(--warning)] leading-relaxed"></div>
+          </div>
+
+          <!-- URL -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="inputUrl" class="text-xs font-semibold">연결할 주소 (URL)</label>
+              <span id="qrMetaBadge" class="text-xs font-mono text-[var(--muted-foreground)]">V3 · 29×29</span>
+            </div>
+            <input
+              id="inputUrl"
+              type="text"
+              value="https://trovevox.com"
+              placeholder="https://trovevox.com"
+              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            />
+          </div>
+
+          <!-- Message -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="inputText" class="text-xs font-semibold">QR 안에 넣을 문구 (한글·영문 혼합)</label>
+              <span class="text-xs text-[var(--muted-foreground)]">29×29는 최대 4줄</span>
+            </div>
+            <textarea
+              id="inputText"
+              rows="4"
+              placeholder="줄바꿈으로 3~4줄을 입력해 보세요"
+              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] resize-none"
+            >안녕! ♥
+여긴 trovevox!
+재밌는 거 많아~
+놀러와!</textarea>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button type="button" data-sample="1" class="sample-chip px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 cursor-pointer">trovevox 한영</button>
+              <button type="button" data-sample="2" class="sample-chip px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 cursor-pointer">귀여운 초대</button>
+              <button type="button" data-sample="3" class="sample-chip px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 cursor-pointer">lyra.horse</button>
+              <button type="button" data-sample="4" class="sample-chip px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 cursor-pointer">카페 메뉴</button>
+            </div>
+          </div>
+
+          <!-- Grid Size (Version) Selector -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold block">QR 격자 크기</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-ver="0" class="ver-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">자동</button>
+              <button type="button" data-ver="1" class="ver-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">21×21</button>
+              <button type="button" data-ver="2" class="ver-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">25×25</button>
+              <button type="button" data-ver="3" class="ver-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">29×29</button>
+            </div>
+          </div>
+
+          <!-- Style Presets -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold block">펜 스타일</label>
+            <div id="styleButtons" class="grid grid-cols-2 gap-2">
+              <button type="button" data-style="marker" class="style-btn px-3 py-2 rounded-lg text-xs border text-left transition cursor-pointer">
+                <div class="font-semibold">사인펜 낙서</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">깔끔한 블랙 펜 &amp; 별·하트</div>
+              </button>
+              <button type="button" data-style="sketch" class="style-btn px-3 py-2 rounded-lg text-xs border text-left transition cursor-pointer">
+                <div class="font-semibold">다이어리 노트</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">네이비 잉크 &amp; 미색 종이</div>
+              </button>
+              <button type="button" data-style="pop" class="style-btn px-3 py-2 rounded-lg text-xs border text-left transition cursor-pointer">
+                <div class="font-semibold">컬러 포인트</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">핑크·블루 장식 포인트</div>
+              </button>
+              <button type="button" data-style="minimal" class="style-btn px-3 py-2 rounded-lg text-xs border text-left transition cursor-pointer">
+                <div class="font-semibold">심플 펜</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">꾸밈 최소화 · 가독성 우선</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tuning Controls -->
+          <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between gap-3">
+              <label for="rangePen" class="text-xs text-[var(--muted-foreground)]">펜 두께</label>
+              <div class="flex items-center gap-2 flex-1 max-w-[190px]">
+                <input id="rangePen" type="range" min="18" max="34" value="27" class="w-full" />
+                <span id="valPen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="rangeDoodle" class="text-xs text-[var(--muted-foreground)]">캐릭터·낙서 비율</label>
+              <div class="flex items-center gap-2 flex-1 max-w-[190px]">
+                <input id="rangeDoodle" type="range" min="0" max="100" value="80" class="w-full" />
+                <span id="valDoodle" class="text-xs font-mono tabular-nums w-10 text-right">80%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="selectEc" class="text-xs text-[var(--muted-foreground)]">오류 정정 레벨</label>
+              <select id="selectEc" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="L" selected>L (7% · 여백 넓음)</option>
+                <option value="M">M (15% · 균형)</option>
+                <option value="Q">Q (25% · 높음)</option>
+                <option value="H">H (30% · 최대)</option>
+              </select>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none pt-1">
+              <input id="checkGuide" type="checkbox" class="rounded accent-[var(--primary)]" />
+              중심점(샘플링 포인트) 가이드 보기
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. PURE-JS QR ENCODER (ISO/IEC 18004, V1..V6, Alphanumeric + Byte Mode)
+    // =========================================================================
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    (() => {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+    })();
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsGenPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = GF_EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsEncode(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(data.length + ecLen);
+      res.set(data);
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 0; j < gen.length; j++) {
+            res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    const QR_SPECS = {
+      1: { L: [7, [[1, 19]]], M: [10, [[1, 16]]], Q: [13, [[1, 13]]], H: [17, [[1, 9]]] },
+      2: { L: [10, [[1, 34]]], M: [16, [[1, 28]]], Q: [22, [[1, 22]]], H: [28, [[1, 16]]] },
+      3: { L: [15, [[1, 55]]], M: [26, [[1, 44]]], Q: [18, [[2, 17]]], H: [22, [[2, 13]]] },
+      4: { L: [20, [[1, 80]]], M: [18, [[2, 32]]], Q: [26, [[2, 24]]], H: [16, [[4, 9]]] },
+      5: { L: [26, [[1, 108]]], M: [24, [[2, 43]]], Q: [18, [[2, 15], [2, 16]]], H: [22, [[2, 11], [2, 12]]] },
+      6: { L: [18, [[2, 68]]], M: [16, [[4, 27]]], Q: [24, [[4, 19]]], H: [28, [[4, 15]]] }
+    };
+
+    const ALIGN_POS = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34] };
+    const EC_FORMAT_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+    const ALNUM_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+
+    function canUseAlphanumeric(str) {
+      for (let i = 0; i < str.length; i++) {
+        if (ALNUM_CHARS.indexOf(str[i]) === -1) return false;
+      }
+      return str.length > 0;
+    }
+
+    function prepareUrl(rawUrl) {
+      const trimmed = rawUrl.trim();
+      const m = trimmed.match(/^(https?:\/\/[^/?#]+)(\/?)$/i);
+      if (m) {
+        const up = trimmed.toUpperCase();
+        if (canUseAlphanumeric(up)) return { text: up, isAlnum: true };
+      }
+      if (canUseAlphanumeric(trimmed)) return { text: trimmed, isAlnum: true };
+      return { text: trimmed, isAlnum: false };
+    }
+
+    function computeFormatBits(ecLevel, mask) {
+      const data = (EC_FORMAT_BITS[ecLevel] << 3) | mask;
+      let rem = data << 10;
+      for (let i = 14; i >= 10; i--) {
+        if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
+      }
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function maskCond(mask, r, c) {
+      switch (mask) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+      return false;
+    }
+
+    function buildQR(rawText, ecLevel, minVersion = 0) {
+      const { text, isAlnum } = prepareUrl(rawText);
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      if (isAlnum) {
+        pushBits(0b0010, 4);
+        pushBits(text.length, 9);
+        for (let i = 0; i < text.length; i += 2) {
+          const c1 = ALNUM_CHARS.indexOf(text[i]);
+          if (i + 1 < text.length) {
+            pushBits(c1 * 45 + ALNUM_CHARS.indexOf(text[i + 1]), 11);
+          } else {
+            pushBits(c1, 6);
+          }
+        }
+      } else {
+        const bytes = new TextEncoder().encode(text);
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+      }
+
+      const startV = Math.max(1, minVersion);
+      let version = 0;
+      let totalDataCW = 0;
+      for (let v = startV; v <= 6; v++) {
+        const [, blocks] = QR_SPECS[v][ecLevel];
+        const capCW = blocks.reduce((s, [cnt, dcw]) => s + cnt * dcw, 0);
+        if (bits.length <= capCW * 8) {
+          version = v;
+          totalDataCW = capCW;
+          break;
+        }
+      }
+      if (!version) throw new Error('주소가 너무 깁니다. 조금 더 짧은 URL을 사용해 주세요.');
+
+      const maxBits = totalDataCW * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCW = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        dataCW.push(b);
+      }
+      const padBytes = [0xec, 0x11];
+      let pi = 0;
+      while (dataCW.length < totalDataCW) dataCW.push(padBytes[pi++ % 2]);
+
+      const [ecPerBlock, blockDefs] = QR_SPECS[version][ecLevel];
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (const [cnt, dcw] of blockDefs) {
+        for (let i = 0; i < cnt; i++) {
+          const slice = Uint8Array.from(dataCW.slice(offset, offset + dcw));
+          offset += dcw;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsEncode(slice, ecPerBlock));
+        }
+      }
+
+      const finalCW = [];
+      const maxDCW = Math.max(...dataBlocks.map(b => b.length));
+      for (let i = 0; i < maxDCW; i++) {
+        for (const blk of dataBlocks) if (i < blk.length) finalCW.push(blk[i]);
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (const blk of ecBlocks) finalCW.push(blk[i]);
+      }
+
+      const finalBits = [];
+      for (const cw of finalCW) {
+        for (let i = 7; i >= 0; i--) finalBits.push((cw >> i) & 1);
+      }
+
+      const size = version * 4 + 17;
+      const createMatrixForMask = (mask) => {
+        const mat = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFn = Array.from({ length: size }, () => new Uint8Array(size));
+        const isProtected = Array.from({ length: size }, () => new Uint8Array(size));
+        const alignCenters = [];
+
+        const setFn = (r, c, v, protFlag = 0) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mat[r][c] = v;
+            isFn[r][c] = 1;
+            if (protFlag) isProtected[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (tr, tc) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = tr + dr, c = tc + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const isDark = inOuter && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              setFn(r, c, isDark ? 1 : 0, 1);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        const pos = ALIGN_POS[version];
+        for (const r of pos) {
+          for (const c of pos) {
+            if (isFn[r][c]) continue;
+            alignCenters.push([r, c]);
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFn(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0, 1);
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          setFn(6, i, i % 2 === 0 ? 1 : 0);
+          setFn(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+        setFn(size - 8, 8, 1);
+
+        const fmt = computeFormatBits(ecLevel, mask);
+        const fmtBit = (i) => (fmt >> i) & 1;
+        for (let i = 0; i <= 5; i++) setFn(8, i, fmtBit(14 - i));
+        setFn(8, 7, fmtBit(8));
+        setFn(8, 8, fmtBit(7));
+        setFn(7, 8, fmtBit(6));
+        for (let i = 0; i <= 5; i++) setFn(5 - i, 8, fmtBit(5 - i));
+        for (let i = 0; i <= 6; i++) setFn(size - 1 - i, 8, fmtBit(14 - i));
+        for (let i = 0; i <= 7; i++) setFn(8, size - 8 + i, fmtBit(7 - i));
+
+        let bitIdx = 0;
+        let upward = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let i = 0; i < size; i++) {
+            const row = upward ? size - 1 - i : i;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFn[row][c]) {
+                let bit = bitIdx < finalBits.length ? finalBits[bitIdx++] : 0;
+                if (maskCond(mask, row, c)) bit ^= 1;
+                mat[row][c] = bit;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        return { version, size, ecLevel, mask, isAlnum, encodedText: text, mat, isFn, isProtected, alignCenters };
+      };
+
+      return Array.from({ length: 8 }, (_, m) => createMatrixForMask(m));
+    }
+
+    // =========================================================================
+    // 2. CUTE SINGLE-STROKE HANDWRITTEN FONT: LATIN + ALL 11,172 HANGUL SYLLABLES!
+    // =========================================================================
+    const HAND_FONT = {
+      'A': [[[0.08,1],[0.48,0.06],[0.92,1]], [[0.24,0.68],[0.76,0.65]]],
+      'B': [[[0.16,0.06],[0.16,0.98]], [[0.16,0.08],[0.66,0.08],[0.84,0.24],[0.78,0.45],[0.18,0.49],[0.76,0.54],[0.88,0.76],[0.70,0.98],[0.16,0.98]]],
+      'C': [[[0.88,0.22],[0.66,0.06],[0.32,0.09],[0.12,0.34],[0.12,0.70],[0.34,0.96],[0.70,0.96],[0.88,0.80]]],
+      'D': [[[0.16,0.06],[0.16,0.98]], [[0.16,0.07],[0.62,0.09],[0.86,0.32],[0.86,0.72],[0.60,0.97],[0.16,0.98]]],
+      'E': [[[0.84,0.07],[0.18,0.07],[0.18,0.97],[0.86,0.97]], [[0.18,0.50],[0.72,0.49]]],
+      'F': [[[0.86,0.07],[0.18,0.07],[0.18,0.98]], [[0.18,0.50],[0.72,0.49]]],
+      'G': [[[0.86,0.22],[0.64,0.06],[0.30,0.09],[0.12,0.36],[0.14,0.72],[0.36,0.97],[0.74,0.96],[0.88,0.76],[0.88,0.54],[0.54,0.54]]],
+      'H': [[[0.16,0.06],[0.16,0.98]], [[0.84,0.06],[0.84,0.98]], [[0.16,0.50],[0.84,0.48]]],
+      'I': [[[0.26,0.07],[0.74,0.07]], [[0.50,0.07],[0.50,0.97]], [[0.26,0.97],[0.74,0.97]]],
+      'J': [[[0.30,0.07],[0.82,0.07]], [[0.64,0.07],[0.64,0.74],[0.48,0.96],[0.24,0.95],[0.12,0.78]]],
+      'K': [[[0.16,0.06],[0.16,0.98]], [[0.84,0.07],[0.20,0.54],[0.86,0.98]]],
+      'L': [[[0.18,0.06],[0.18,0.97],[0.86,0.97]]],
+      'M': [[[0.10,0.98],[0.14,0.07],[0.50,0.62],[0.86,0.07],[0.90,0.98]]],
+      'N': [[[0.16,0.98],[0.16,0.07],[0.84,0.96],[0.84,0.06]]],
+      'O': [[[0.50,0.06],[0.20,0.18],[0.10,0.52],[0.22,0.88],[0.52,0.98],[0.82,0.86],[0.90,0.50],[0.78,0.16],[0.50,0.06]]],
+      'P': [[[0.18,0.98],[0.18,0.07],[0.68,0.07],[0.86,0.22],[0.84,0.46],[0.64,0.58],[0.18,0.58]]],
+      'Q': [[[0.50,0.06],[0.20,0.18],[0.10,0.52],[0.22,0.88],[0.52,0.98],[0.82,0.86],[0.90,0.50],[0.78,0.16],[0.50,0.06]], [[0.60,0.72],[0.92,1.02]]],
+      'R': [[[0.18,0.98],[0.18,0.07],[0.68,0.07],[0.86,0.22],[0.82,0.46],[0.60,0.56],[0.18,0.56]], [[0.52,0.56],[0.86,0.98]]],
+      'S': [[[0.84,0.20],[0.64,0.06],[0.30,0.08],[0.16,0.24],[0.22,0.44],[0.76,0.56],[0.88,0.76],[0.72,0.96],[0.32,0.97],[0.14,0.82]]],
+      'T': [[[0.08,0.08],[0.92,0.06]], [[0.50,0.07],[0.50,0.98]]],
+      'U': [[[0.16,0.07],[0.16,0.74],[0.32,0.96],[0.68,0.96],[0.84,0.74],[0.84,0.07]]],
+      'V': [[[0.10,0.07],[0.50,0.98],[0.90,0.07]]],
+      'W': [[[0.06,0.07],[0.26,0.98],[0.50,0.42],[0.74,0.98],[0.94,0.07]]],
+      'X': [[[0.12,0.07],[0.88,0.98]], [[0.88,0.07],[0.12,0.98]]],
+      'Y': [[[0.12,0.07],[0.50,0.52],[0.88,0.07]], [[0.50,0.52],[0.50,0.98]]],
+      'Z': [[[0.14,0.08],[0.86,0.08],[0.14,0.96],[0.88,0.96]]],
+
+      'a': [[[0.78,0.44],[0.52,0.34],[0.22,0.46],[0.16,0.74],[0.36,0.96],[0.66,0.92],[0.80,0.72]], [[0.80,0.38],[0.82,0.96]]],
+      'b': [[[0.18,0.06],[0.18,0.96]], [[0.18,0.48],[0.50,0.35],[0.80,0.48],[0.84,0.76],[0.62,0.97],[0.30,0.96],[0.18,0.82]]],
+      'c': [[[0.84,0.46],[0.60,0.35],[0.26,0.44],[0.16,0.68],[0.30,0.94],[0.66,0.96],[0.86,0.84]]],
+      'd': [[[0.82,0.06],[0.82,0.96]], [[0.82,0.48],[0.52,0.35],[0.22,0.48],[0.18,0.76],[0.40,0.97],[0.70,0.94],[0.82,0.80]]],
+      'e': [[[0.18,0.66],[0.84,0.62],[0.80,0.44],[0.54,0.34],[0.24,0.44],[0.16,0.72],[0.36,0.96],[0.74,0.94],[0.86,0.84]]],
+      'f': [[[0.78,0.12],[0.56,0.05],[0.40,0.18],[0.40,0.98]], [[0.16,0.46],[0.72,0.44]]],
+      'g': [[[0.80,0.44],[0.54,0.34],[0.24,0.46],[0.20,0.74],[0.44,0.90],[0.74,0.84],[0.82,0.64]], [[0.82,0.38],[0.82,0.96],[0.64,1.12],[0.32,1.10],[0.20,1.00]]],
+      'h': [[[0.18,0.06],[0.18,0.98]], [[0.18,0.54],[0.46,0.36],[0.74,0.44],[0.82,0.64],[0.82,0.98]]],
+      'i': [[[0.50,0.38],[0.50,0.98]], [[0.48,0.12],[0.52,0.18]]],
+      'j': [[[0.58,0.38],[0.58,0.96],[0.44,1.10],[0.24,1.06]], [[0.56,0.12],[0.60,0.18]]],
+      'k': [[[0.20,0.06],[0.20,0.98]], [[0.80,0.38],[0.24,0.68],[0.84,0.98]]],
+      'l': [[[0.46,0.06],[0.48,0.92],[0.62,0.98]]],
+      'm': [[[0.08,0.98],[0.10,0.38]], [[0.10,0.54],[0.30,0.36],[0.48,0.48],[0.50,0.98]], [[0.48,0.54],[0.68,0.36],[0.88,0.48],[0.90,0.98]]],
+      'n': [[[0.18,0.98],[0.18,0.38]], [[0.18,0.54],[0.46,0.36],[0.76,0.46],[0.82,0.68],[0.82,0.98]]],
+      'o': [[[0.50,0.35],[0.22,0.46],[0.16,0.72],[0.36,0.96],[0.68,0.95],[0.86,0.72],[0.78,0.44],[0.50,0.35]]],
+      'p': [[[0.20,0.36],[0.20,1.12]], [[0.20,0.48],[0.52,0.36],[0.80,0.48],[0.84,0.74],[0.60,0.94],[0.28,0.92],[0.20,0.80]]],
+      'q': [[[0.80,0.36],[0.80,1.12]], [[0.80,0.48],[0.50,0.36],[0.20,0.48],[0.18,0.74],[0.42,0.94],[0.72,0.90],[0.80,0.78]]],
+      'r': [[[0.22,0.98],[0.22,0.38]], [[0.22,0.56],[0.48,0.36],[0.78,0.38],[0.86,0.48]]],
+      's': [[[0.82,0.46],[0.56,0.34],[0.26,0.40],[0.20,0.56],[0.76,0.70],[0.84,0.86],[0.60,0.98],[0.26,0.95],[0.16,0.84]]],
+      't': [[[0.44,0.12],[0.44,0.86],[0.58,0.97],[0.78,0.94]], [[0.18,0.40],[0.76,0.38]]],
+      'u': [[[0.18,0.38],[0.18,0.78],[0.34,0.96],[0.66,0.94],[0.82,0.74]], [[0.82,0.38],[0.82,0.98]]],
+      'v': [[[0.14,0.38],[0.50,0.98],[0.86,0.38]]],
+      'w': [[[0.06,0.38],[0.26,0.98],[0.50,0.52],[0.74,0.98],[0.94,0.38]]],
+      'x': [[[0.16,0.38],[0.84,0.98]], [[0.84,0.38],[0.16,0.98]]],
+      'y': [[[0.16,0.38],[0.50,0.90]], [[0.84,0.38],[0.36,1.12]]],
+      'z': [[[0.16,0.38],[0.84,0.38],[0.16,0.96],[0.86,0.96]]],
+
+      '0': [[[0.50,0.06],[0.20,0.24],[0.18,0.74],[0.50,0.97],[0.82,0.76],[0.80,0.22],[0.50,0.06]], [[0.26,0.78],[0.74,0.24]]],
+      '1': [[[0.28,0.24],[0.52,0.06],[0.52,0.97]], [[0.26,0.97],[0.78,0.97]]],
+      '2': [[[0.18,0.26],[0.38,0.06],[0.72,0.08],[0.84,0.28],[0.66,0.56],[0.16,0.96],[0.86,0.96]]],
+      '3': [[[0.20,0.18],[0.48,0.05],[0.80,0.18],[0.74,0.42],[0.44,0.49],[0.78,0.60],[0.84,0.82],[0.56,0.98],[0.20,0.90]]],
+      '4': [[[0.70,0.98],[0.70,0.06],[0.14,0.68],[0.88,0.68]]],
+      '5': [[[0.82,0.06],[0.24,0.06],[0.20,0.46],[0.58,0.42],[0.84,0.58],[0.80,0.86],[0.50,0.98],[0.18,0.90]]],
+      '6': [[[0.78,0.14],[0.48,0.05],[0.20,0.32],[0.18,0.78],[0.46,0.98],[0.80,0.86],[0.82,0.58],[0.54,0.46],[0.22,0.58]]],
+      '7': [[[0.16,0.07],[0.86,0.07],[0.38,0.98]]],
+      '8': [[[0.50,0.48],[0.22,0.34],[0.26,0.12],[0.52,0.05],[0.78,0.16],[0.74,0.38],[0.50,0.48],[0.18,0.64],[0.22,0.90],[0.52,0.98],[0.82,0.86],[0.80,0.62],[0.50,0.48]]],
+      '9': [[[0.80,0.42],[0.54,0.56],[0.22,0.44],[0.20,0.18],[0.50,0.05],[0.80,0.20],[0.80,0.76],[0.54,0.97],[0.22,0.92]]],
+
+      '!': [[[0.50,0.06],[0.48,0.68]], [[0.48,0.88],[0.52,0.94]]],
+      '?': [[[0.20,0.24],[0.44,0.06],[0.76,0.12],[0.80,0.34],[0.52,0.52],[0.50,0.70]], [[0.48,0.88],[0.52,0.94]]],
+      '.': [[[0.45,0.88],[0.55,0.94]]],
+      ',': [[[0.52,0.84],[0.42,1.06]]],
+      ':': [[[0.48,0.32],[0.52,0.38]], [[0.48,0.82],[0.52,0.88]]],
+      '-': [[[0.18,0.54],[0.82,0.52]]],
+      '/': [[[0.80,0.06],[0.20,0.98]]],
+      '~': [[[0.08,0.58],[0.34,0.38],[0.66,0.72],[0.92,0.48]]],
+      '@': [[[0.70,0.62],[0.52,0.44],[0.32,0.56],[0.38,0.76],[0.66,0.72],[0.78,0.38],[0.54,0.10],[0.18,0.28],[0.14,0.76],[0.48,0.98],[0.84,0.92]]],
+      '#': [[[0.34,0.12],[0.26,0.92]], [[0.72,0.12],[0.64,0.92]], [[0.14,0.38],[0.86,0.38]], [[0.12,0.68],[0.84,0.68]]],
+      '♥': [[[0.50,0.88],[0.14,0.50],[0.16,0.22],[0.36,0.14],[0.50,0.32],[0.64,0.14],[0.84,0.22],[0.86,0.50],[0.50,0.88]]],
+      '♡': [[[0.50,0.88],[0.14,0.50],[0.16,0.22],[0.36,0.14],[0.50,0.32],[0.64,0.14],[0.84,0.22],[0.86,0.50],[0.50,0.88]]],
+      '(': [[[0.66,0.06],[0.36,0.30],[0.34,0.70],[0.66,0.98]]],
+      ')': [[[0.34,0.06],[0.64,0.30],[0.66,0.70],[0.34,0.98]]],
+      '^': [[[0.18,0.52],[0.50,0.16],[0.82,0.52]]],
+      '*': [[[0.50,0.18],[0.50,0.82]], [[0.20,0.34],[0.80,0.66]], [[0.80,0.34],[0.20,0.66]]]
+    };
+
+    // Cute rounded Hangul Jamo strokes in normalized [0..1]x[0..1]
+    const JAMO_CONSONANT = {
+      'ㄱ': [[[0.12,0.18],[0.84,0.14],[0.80,0.90]]],
+      'ㄴ': [[[0.18,0.14],[0.18,0.86],[0.88,0.84]]],
+      'ㄷ': [[[0.82,0.16],[0.18,0.16],[0.18,0.86],[0.86,0.84]]],
+      'ㄹ': [[[0.14,0.14],[0.84,0.14],[0.84,0.48],[0.16,0.50],[0.16,0.86],[0.88,0.86]]],
+      'ㅁ': [[[0.16,0.16],[0.84,0.16],[0.84,0.86],[0.16,0.86],[0.16,0.16]]],
+      'ㅂ': [[[0.18,0.12],[0.18,0.86],[0.82,0.86],[0.82,0.12]], [[0.18,0.50],[0.82,0.48]]],
+      'ㅅ': [[[0.52,0.12],[0.38,0.56],[0.12,0.90]], [[0.46,0.44],[0.88,0.88]]],
+      'ㅇ': [[[0.50,0.12],[0.22,0.24],[0.14,0.52],[0.26,0.82],[0.52,0.90],[0.80,0.78],[0.86,0.48],[0.74,0.20],[0.50,0.12]]],
+      'ㅈ': [[[0.14,0.16],[0.86,0.16]], [[0.52,0.18],[0.34,0.62],[0.12,0.90]], [[0.48,0.48],[0.88,0.90]]],
+      'ㅊ': [[[0.38,0.06],[0.62,0.08]], [[0.14,0.26],[0.86,0.26]], [[0.52,0.28],[0.34,0.66],[0.12,0.92]], [[0.48,0.54],[0.88,0.92]]],
+      'ㅋ': [[[0.14,0.16],[0.84,0.14],[0.80,0.90]], [[0.16,0.52],[0.80,0.48]]],
+      'ㅌ': [[[0.84,0.14],[0.18,0.14],[0.18,0.88],[0.86,0.86]], [[0.18,0.50],[0.76,0.48]]],
+      'ㅍ': [[[0.12,0.16],[0.88,0.16]], [[0.32,0.18],[0.32,0.84]], [[0.68,0.18],[0.68,0.84]], [[0.12,0.86],[0.88,0.86]]],
+      'ㅎ': [[[0.38,0.06],[0.62,0.08]], [[0.12,0.26],[0.88,0.26]], [[0.50,0.42],[0.24,0.52],[0.20,0.76],[0.46,0.92],[0.76,0.82],[0.80,0.56],[0.50,0.42]]]
+    };
+
+    function doubleConsonant(ch) {
+      const base = JAMO_CONSONANT[ch];
+      const left = base.map(poly => poly.map(([x, y]) => [x * 0.48, y]));
+      const right = base.map(poly => poly.map(([x, y]) => [0.52 + x * 0.48, y]));
+      return [...left, ...right];
+    }
+
+    function pairConsonant(c1, c2) {
+      const left = JAMO_CONSONANT[c1].map(poly => poly.map(([x, y]) => [x * 0.48, y]));
+      const right = JAMO_CONSONANT[c2].map(poly => poly.map(([x, y]) => [0.52 + x * 0.48, y]));
+      return [...left, ...right];
+    }
+
+    const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const JUNG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+    const JONG_LIST = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+    function getConsonantStrokes(j) {
+      if (JAMO_CONSONANT[j]) return JAMO_CONSONANT[j];
+      const doubles = { 'ㄲ':'ㄱ', 'ㄸ':'ㄷ', 'ㅃ':'ㅂ', 'ㅆ':'ㅅ', 'ㅉ':'ㅈ' };
+      if (doubles[j]) return doubleConsonant(doubles[j]);
+      const pairs = {
+        'ㄳ':['ㄱ','ㅅ'], 'ㄵ':['ㄴ','ㅈ'], 'ㄶ':['ㄴ','ㅎ'],
+        'ㄺ':['ㄹ','ㄱ'], 'ㄻ':['ㄹ','ㅁ'], 'ㄼ':['ㄹ','ㅂ'],
+        'ㄽ':['ㄹ','ㅅ'], 'ㄾ':['ㄹ','ㅌ'], 'ㄿ':['ㄹ','ㅍ'],
+        'ㅀ':['ㄹ','ㅎ'], 'ㅄ':['ㅂ','ㅅ']
+      };
+      if (pairs[j]) return pairConsonant(pairs[j][0], pairs[j][1]);
+      return JAMO_CONSONANT['ㅇ'];
+    }
+
+    function getVerticalVowelStrokes(v) {
+      switch (v) {
+        case 'ㅏ': return [[[0.34,0.06],[0.34,0.94]], [[0.34,0.48],[0.88,0.46]]];
+        case 'ㅐ': return [[[0.26,0.06],[0.26,0.94]], [[0.26,0.48],[0.76,0.48]], [[0.78,0.06],[0.78,0.94]]];
+        case 'ㅑ': return [[[0.34,0.06],[0.34,0.94]], [[0.34,0.34],[0.88,0.32]], [[0.34,0.62],[0.88,0.60]]];
+        case 'ㅒ': return [[[0.24,0.06],[0.24,0.94]], [[0.24,0.34],[0.76,0.34]], [[0.24,0.62],[0.76,0.62]], [[0.78,0.06],[0.78,0.94]]];
+        case 'ㅓ': return [[[0.10,0.48],[0.64,0.48]], [[0.66,0.06],[0.66,0.94]]];
+        case 'ㅔ': return [[[0.08,0.48],[0.50,0.48]], [[0.52,0.06],[0.52,0.94]], [[0.84,0.06],[0.84,0.94]]];
+        case 'ㅕ': return [[[0.10,0.34],[0.64,0.34]], [[0.10,0.62],[0.64,0.62]], [[0.66,0.06],[0.66,0.94]]];
+        case 'ㅖ': return [[[0.08,0.34],[0.50,0.34]], [[0.08,0.62],[0.50,0.62]], [[0.52,0.06],[0.52,0.94]], [[0.84,0.06],[0.84,0.94]]];
+        case 'ㅣ': return [[[0.50,0.06],[0.50,0.94]]];
+      }
+      return [];
+    }
+
+    function getHorizontalVowelStrokes(v) {
+      switch (v) {
+        case 'ㅗ': return [[[0.50,0.08],[0.50,0.72]], [[0.06,0.74],[0.94,0.72]]];
+        case 'ㅛ': return [[[0.34,0.08],[0.34,0.72]], [[0.66,0.08],[0.66,0.72]], [[0.06,0.74],[0.94,0.72]]];
+        case 'ㅜ': return [[[0.06,0.28],[0.94,0.26]], [[0.50,0.28],[0.50,0.92]]];
+        case 'ㅠ': return [[[0.06,0.28],[0.94,0.26]], [[0.34,0.28],[0.34,0.92]], [[0.66,0.28],[0.66,0.92]]];
+        case 'ㅡ': return [[[0.06,0.50],[0.94,0.48]]];
+      }
+      return [];
+    }
+
+    function mapStrokesToBox(strokes, x0, y0, w, h) {
+      return strokes.map(poly => poly.map(([x, y]) => [x0 + x * w, y0 + y * h]));
+    }
+
+    function getHangulSyllableStrokes(ch) {
+      const code = ch.charCodeAt(0);
+      if (code < 0xAC00 || code > 0xD7A3) return null;
+      const idx = code - 0xAC00;
+      const cho = CHO_LIST[Math.floor(idx / 588)];
+      const jung = JUNG_LIST[Math.floor((idx % 588) / 28)];
+      const jong = JONG_LIST[idx % 28];
+      const hasJong = jong !== '';
+
+      const vertVowels = new Set(['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅣ']);
+      const horizVowels = new Set(['ㅗ','ㅛ','ㅜ','ㅠ','ㅡ']);
+      const comboMap = {
+        'ㅘ':['ㅗ','ㅏ'], 'ㅙ':['ㅗ','ㅐ'], 'ㅚ':['ㅗ','ㅣ'],
+        'ㅝ':['ㅜ','ㅓ'], 'ㅞ':['ㅜ','ㅔ'], 'ㅟ':['ㅜ','ㅣ'], 'ㅢ':['ㅡ','ㅣ']
+      };
+
+      const out = [];
+      if (vertVowels.has(jung)) {
+        if (!hasJong) {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.05, 0.14, 0.50, 0.72));
+          out.push(...mapStrokesToBox(getVerticalVowelStrokes(jung), 0.56, 0.06, 0.40, 0.88));
+        } else {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.06, 0.06, 0.48, 0.48));
+          out.push(...mapStrokesToBox(getVerticalVowelStrokes(jung), 0.55, 0.04, 0.40, 0.52));
+          out.push(...mapStrokesToBox(getConsonantStrokes(jong), 0.14, 0.60, 0.72, 0.36));
+        }
+      } else if (horizVowels.has(jung)) {
+        if (!hasJong) {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.16, 0.06, 0.68, 0.46));
+          out.push(...mapStrokesToBox(getHorizontalVowelStrokes(jung), 0.06, 0.54, 0.88, 0.38));
+        } else {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.18, 0.04, 0.64, 0.34));
+          out.push(...mapStrokesToBox(getHorizontalVowelStrokes(jung), 0.08, 0.40, 0.84, 0.22));
+          out.push(...mapStrokesToBox(getConsonantStrokes(jong), 0.16, 0.64, 0.68, 0.34));
+        }
+      } else {
+        const [hv, vv] = comboMap[jung];
+        if (!hasJong) {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.08, 0.08, 0.48, 0.42));
+          out.push(...mapStrokesToBox(getHorizontalVowelStrokes(hv), 0.06, 0.52, 0.58, 0.36));
+          out.push(...mapStrokesToBox(getVerticalVowelStrokes(vv), 0.66, 0.08, 0.30, 0.84));
+        } else {
+          out.push(...mapStrokesToBox(getConsonantStrokes(cho), 0.10, 0.04, 0.46, 0.34));
+          out.push(...mapStrokesToBox(getHorizontalVowelStrokes(hv), 0.06, 0.40, 0.56, 0.20));
+          out.push(...mapStrokesToBox(getVerticalVowelStrokes(vv), 0.64, 0.04, 0.30, 0.56));
+          out.push(...mapStrokesToBox(getConsonantStrokes(jong), 0.16, 0.64, 0.68, 0.34));
+        }
+      }
+      return out;
+    }
+
+    function getGlyphStrokes(ch) {
+      if (HAND_FONT[ch]) return { strokes: HAND_FONT[ch], isHangul: false };
+      const h = getHangulSyllableStrokes(ch);
+      if (h) return { strokes: h, isHangul: true };
+      if (JAMO_CONSONANT[ch]) return { strokes: JAMO_CONSONANT[ch], isHangul: true };
+      return null;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function splitIntoZones(rawText, maxZones) {
+      const cleaned = rawText.trim();
+      if (!cleaned) return Array(maxZones).fill('');
+      const manual = cleaned.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (manual.length >= maxZones) {
+        const res = manual.slice(0, maxZones - 1);
+        res.push(manual.slice(maxZones - 1).join(' '));
+        return res;
+      }
+      if (manual.length > 1) {
+        if (maxZones === 4 && manual.length === 3) return [manual[0], manual[1], '', manual[2]];
+        if (maxZones === 4 && manual.length === 2) return ['', manual[0], manual[1], ''];
+        if (maxZones === 3 && manual.length === 2) return ['', manual[0], manual[1]];
+        return manual;
+      }
+      const words = cleaned.split(/\s+/);
+      if (maxZones === 4 && words.length >= 4) {
+        return [words[0], words.slice(1, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2), -1).join(' '), words[words.length - 1]];
+      }
+      if (words.length >= 3) {
+        return maxZones === 4
+          ? [words[0], words.slice(1, -1).join(' '), '', words[words.length - 1]]
+          : [words[0], words.slice(1, -1).join(' '), words[words.length - 1]];
+      }
+      if (words.length === 2) {
+        return maxZones === 4 ? [words[0], words[1], '', ''] : [words[0], words[1], ''];
+      }
+      return maxZones === 4 ? ['', cleaned, '', ''] : ['', cleaned, ''];
+    }
+
+    // Build subdivided world-space polylines for mixed Korean + English cute hand-lettering
+    function buildVectorStrokesForText(rawText, qr, quietZone, cell, rng) {
+      const qrSize = qr.size;
+      const isV3Plus = qr.version >= 3;
+      const manualCount = rawText.trim().split(/\r?\n/).filter(Boolean).length;
+      const use4Zones = isV3Plus && manualCount >= 3;
+      const texts = splitIntoZones(rawText, use4Zones ? 4 : 3);
+
+      // Clean geometry avoiding Finder Patterns AND Alignment Pattern (at size-7, size-7 for V2+)
+      const hasAlign = qr.alignCenters.length > 0;
+      const botRightX1 = hasAlign ? qrSize - 9.4 : qrSize - 0.6;
+
+      let zones;
+      if (use4Zones) {
+        zones = [
+          { str: texts[0], x0: 8.1, x1: qrSize - 8.1, y0: 0.7, y1: 6.7 },
+          { str: texts[1], x0: 0.8, x1: qrSize - 0.8, y0: 8.1, y1: 13.7 },
+          { str: texts[2], x0: 0.8, x1: qrSize - 0.8, y0: 14.1, y1: 19.6 },
+          { str: texts[3], x0: 8.1, x1: botRightX1,   y0: qrSize - 7.3, y1: qrSize - 0.9 }
+        ];
+      } else {
+        const midY1 = hasAlign ? qrSize - 9.3 : qrSize - 7.6;
+        zones = [
+          { str: texts[0], x0: 7.9, x1: qrSize - 7.9, y0: 0.7, y1: 6.6 },
+          { str: texts[1], x0: 0.7, x1: qrSize - 0.7, y0: 7.9, y1: midY1 },
+          { str: texts[2], x0: 7.9, x1: botRightX1,   y0: qrSize - 7.0, y1: qrSize - 0.8 }
+        ];
+      }
+
+      const charAdvance = (ch) => {
+        if (ch === ' ') return 0.45;
+        const g = getGlyphStrokes(ch);
+        if (g && g.isHangul) return 1.05;
+        if ('!.,:ijlI'.includes(ch)) return 0.52;
+        if ('mwMW♥♡'.includes(ch)) return 1.04;
+        return 0.80;
+      };
+
+      const allStrokes = [];
+      for (const z of zones) {
+        if (!z.str) continue;
+        const chars = Array.from(z.str);
+        const totalUnits = chars.reduce((s, ch) => s + charAdvance(ch), 0);
+        const boxW = (z.x1 - z.x0) * cell;
+        const boxH = (z.y1 - z.y0) * cell;
+
+        // Cute generous glyph sizing
+        let glyphH = Math.min(boxH * 0.82, (boxW * 0.94) / Math.max(1, totalUnits * 0.76));
+        let unitW = glyphH * 0.78;
+        const totalPxW = totalUnits * unitW;
+        if (totalPxW > boxW * 0.94) {
+          const scale = (boxW * 0.94) / totalPxW;
+          glyphH *= scale;
+          unitW *= scale;
+        }
+
+        const startX = (quietZone + z.x0) * cell + (boxW - totalUnits * unitW) / 2;
+        const baseY = (quietZone + z.y0) * cell + (boxH - glyphH) / 2;
+
+        let curX = startX;
+        for (const ch of chars) {
+          const adv = charAdvance(ch);
+          const g = getGlyphStrokes(ch);
+          if (g) {
+            const jY = (rng() - 0.5) * cell * 0.18;
+            const tilt = (rng() - 0.5) * 0.11;
+            const drawW = adv * unitW * (g.isHangul ? 0.88 : 0.84);
+            const drawH = g.isHangul ? glyphH * 0.94 : glyphH;
+            const cx = curX + (adv * unitW) / 2;
+            const cy = baseY + glyphH / 2 + jY;
+            const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+            for (const poly of g.strokes) {
+              const pts = [];
+              for (let i = 0; i < poly.length; i++) {
+                const lx = (poly[i][0] - 0.5) * drawW;
+                const ly = (poly[i][1] - 0.5) * drawH;
+                pts.push({
+                  x: cx + lx * cosT - ly * sinT,
+                  y: cy + lx * sinT + ly * cosT
+                });
+              }
+              const sub = [pts[0]];
+              const step = cell * 0.18;
+              for (let i = 1; i < pts.length; i++) {
+                const p0 = pts[i - 1], p1 = pts[i];
+                const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+                const n = Math.max(1, Math.ceil(dist / step));
+                for (let k = 1; k <= n; k++) {
+                  const t = k / n;
+                  sub.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t });
+                }
+              }
+              allStrokes.push(sub);
+            }
+          }
+          curX += adv * unitW;
+        }
+      }
+      return allStrokes;
+    }
+
+    // Elastic Grid-Aware Stroke Warping (bounded so cute Korean & English stay super crisp!)
+    function warpStrokesToQR(rawStrokes, qr, quietZone, cell, penWidth) {
+      const safeWhiteR = cell * 0.29 + penWidth * 0.40;
+      const attractBlackR = cell * 0.38;
+      const maxDisp = cell * 0.32;
+
+      return rawStrokes.map(stroke => {
+        const orig = stroke.map(p => ({ x: p.x, y: p.y }));
+        const pts = stroke.map(p => ({ x: p.x, y: p.y }));
+
+        for (let iter = 0; iter < 3; iter++) {
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            const gc = Math.floor(p.x / cell - quietZone);
+            const gr = Math.floor(p.y / cell - quietZone);
+
+            let fx = 0, fy = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const r = gr + dr, c = gc + dc;
+                if (r < 0 || r >= qr.size || c < 0 || c >= qr.size) continue;
+                const mx = (quietZone + c + 0.5) * cell;
+                const my = (quietZone + r + 0.5) * cell;
+                const dx = p.x - mx;
+                const dy = p.y - my;
+                const d = Math.hypot(dx, dy) || 0.001;
+
+                if (qr.mat[r][c] === 0) {
+                  if (d < safeWhiteR) {
+                    const push = (safeWhiteR - d) * 0.78;
+                    fx += (dx / d) * push;
+                    fy += (dy / d) * push;
+                  }
+                } else if (!qr.isProtected[r][c]) {
+                  if (d < attractBlackR && d > cell * 0.06) {
+                    const pull = (attractBlackR - d) * 0.24;
+                    fx -= (dx / d) * pull;
+                    fy -= (dy / d) * pull;
+                  }
+                }
+              }
+            }
+            p.x += fx;
+            p.y += fy;
+
+            const ox = p.x - orig[i].x;
+            const oy = p.y - orig[i].y;
+            const od = Math.hypot(ox, oy);
+            if (od > maxDisp) {
+              p.x = orig[i].x + (ox / od) * maxDisp;
+              p.y = orig[i].y + (oy / od) * maxDisp;
+            }
+          }
+
+          for (let i = 1; i < pts.length - 1; i++) {
+            pts[i].x = pts[i].x * 0.65 + (pts[i - 1].x + pts[i + 1].x) * 0.175;
+            pts[i].y = pts[i].y * 0.65 + (pts[i - 1].y + pts[i + 1].y) * 0.175;
+          }
+        }
+        return pts;
+      });
+    }
+
+    function drawSmoothPolyline(ctx, pts) {
+      if (pts.length === 0) return;
+      ctx.beginPath();
+      if (pts.length === 1) {
+        ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+        const my = (pts[i].y + pts[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 3. CLEAN MONOLINE DOODLES, FINDERS & ALIGNMENT PATTERN
+    // =========================================================================
+    const STYLES = {
+      marker:  { bg: '#ffffff', ink: '#111113', accent: '#111113', accent2: '#111113', ornaments: true },
+      sketch:  { bg: '#fdfaf3', ink: '#18294f', accent: '#1f4068', accent2: '#1f4068', ornaments: true },
+      pop:     { bg: '#ffffff', ink: '#111116', accent: '#f43f5e', accent2: '#3b82f6', ornaments: true },
+      minimal: { bg: '#ffffff', ink: '#111113', accent: '#111113', accent2: '#111113', ornaments: false }
+    };
+
+    function drawCleanDoodleMark(ctx, cx, cy, cell, kind, color, penW, rng) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((rng() - 0.5) * 0.45);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'asterisk') {
+        ctx.lineWidth = Math.max(penW * 0.72, cell * 0.17);
+        const r = cell * 0.34;
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.stroke();
+        }
+      } else if (kind === 'heart') {
+        const s = cell * 0.36;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.72);
+        ctx.bezierCurveTo(-s, s * 0.1, -s, -s * 0.7, 0, -s * 0.22);
+        ctx.bezierCurveTo(s, -s * 0.7, s, s * 0.1, 0, s * 0.72);
+        ctx.fill();
+      } else if (kind === 'dash') {
+        ctx.lineWidth = Math.max(penW * 0.92, cell * 0.23);
+        const r = cell * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.quadraticCurveTo(0, (rng() - 0.5) * cell * 0.14, r, 0);
+        ctx.stroke();
+      } else if (kind === 'caret') {
+        ctx.lineWidth = Math.max(penW * 0.85, cell * 0.22);
+        const r = cell * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(-r, r * 0.35);
+        ctx.lineTo(0, -r * 0.35);
+        ctx.lineTo(r, r * 0.35);
+        ctx.stroke();
+      } else {
+        const coreR = Math.max(penW * 0.56, cell * 0.20);
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCleanFinder(ctx, tr, tc, quietZone, cell, style) {
+      const x = (quietZone + tc) * cell;
+      const y = (quietZone + tr) * cell;
+      const s7 = 7 * cell;
+      ctx.fillStyle = style.bg;
+      ctx.fillRect(x - cell * 0.85, y - cell * 0.85, s7 + cell * 1.7, s7 + cell * 1.7);
+
+      const box = (bx, by, bs, color, rad) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bs, bs, rad);
+        ctx.fill();
+      };
+      box(x, y, s7, style.ink, cell * 0.24);
+      box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.16);
+      box(x + 2 * cell, y + 2 * cell, 3 * cell, style.ink, cell * 0.14);
+    }
+
+    function drawCleanAlignment(ctx, cr, cc, quietZone, cell, style) {
+      const x = (quietZone + cc - 2) * cell;
+      const y = (quietZone + cr - 2) * cell;
+      const box = (bx, by, bs, color, rad) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bs, bs, rad);
+        ctx.fill();
+      };
+      box(x, y, 5 * cell, style.ink, cell * 0.22);
+      box(x + cell, y + cell, 3 * cell, style.bg, cell * 0.14);
+      box(x + 2 * cell, y + 2 * cell, cell, style.ink, cell * 0.14);
+    }
+
+    // =========================================================================
+    // 4. REAL PIXEL-SAMPLING VERIFIER
+    // =========================================================================
+    function verifyRenderedCanvas(canvas, qr, quietZone) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const w = canvas.width;
+      const cell = w / (qr.size + quietZone * 2);
+      const imgData = ctx.getImageData(0, 0, w, w).data;
+
+      let matched = 0;
+      const total = qr.size * qr.size;
+      const sampled = Array.from({ length: qr.size }, () => new Uint8Array(qr.size));
+      const offsets = [[0, 0], [-0.08, 0], [0.08, 0], [0, -0.08], [0, 0.08]];
+
+      for (let r = 0; r < qr.size; r++) {
+        for (let c = 0; c < qr.size; c++) {
+          const cx = (quietZone + c + 0.5) * cell;
+          const cy = (quietZone + r + 0.5) * cell;
+          let lum = 0;
+          for (const [ox, oy] of offsets) {
+            const idx = (Math.round(cy + oy * cell) * w + Math.round(cx + ox * cell)) * 4;
+            lum += 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+          }
+          const bit = (lum / offsets.length) < 140 ? 1 : 0;
+          sampled[r][c] = bit;
+          if (bit === qr.mat[r][c]) matched++;
+        }
+      }
+
+      const rawBits = [];
+      let upward = true;
+      for (let col = qr.size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let i = 0; i < qr.size; i++) {
+          const row = upward ? qr.size - 1 - i : i;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!qr.isFn[row][c]) {
+              let b = sampled[row][c];
+              if (maskCond(qr.mask, row, c)) b ^= 1;
+              rawBits.push(b);
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      const rawCW = [];
+      for (let i = 0; i + 7 < rawBits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | rawBits[i + j];
+        rawCW.push(v);
+      }
+
+      const [, blockDefs] = QR_SPECS[qr.version][qr.ecLevel];
+      const blockSizes = [];
+      for (const [cnt, dcw] of blockDefs) for (let i = 0; i < cnt; i++) blockSizes.push(dcw);
+      const blocks = blockSizes.map(len => new Uint8Array(len));
+      const maxLen = Math.max(...blockSizes);
+      let idx = 0;
+      for (let i = 0; i < maxLen; i++) {
+        for (let b = 0; b < blocks.length; b++) {
+          if (i < blocks[b].length && idx < rawCW.length) blocks[b][i] = rawCW[idx++];
+        }
+      }
+      const flatBits = [];
+      for (const blk of blocks) {
+        for (const byte of blk) {
+          for (let i = 7; i >= 0; i--) flatBits.push((byte >> i) & 1);
+        }
+      }
+
+      let ptr = 0;
+      const readBits = (n) => {
+        let v = 0;
+        for (let i = 0; i < n && ptr < flatBits.length; i++) v = (v << 1) | flatBits[ptr++];
+        return v;
+      };
+
+      let decoded = '';
+      const mode = readBits(4);
+      if (mode === 0b0010) {
+        const len = readBits(9);
+        for (let i = 0; i < len; i += 2) {
+          if (i + 1 < len) {
+            const val = readBits(11);
+            decoded += ALNUM_CHARS[Math.floor(val / 45)] + ALNUM_CHARS[val % 45];
+          } else {
+            decoded += ALNUM_CHARS[readBits(6)];
+          }
+        }
+      } else if (mode === 0b0100) {
+        const len = readBits(8);
+        const out = new Uint8Array(len);
+        for (let i = 0; i < len; i++) out[i] = readBits(8);
+        try { decoded = new TextDecoder().decode(out); } catch (_) { decoded = ''; }
+      }
+
+      return {
+        ok: matched === total && decoded === qr.encodedText,
+        decoded,
+        accuracy: (matched / total) * 100,
+        mismatches: total - matched
+      };
+    }
+
+    // =========================================================================
+    // 5. MAIN RENDER PIPELINE
+    // =========================================================================
+    const state = {
+      url: 'https://trovevox.com',
+      text: '안녕! ♥\n여긴 trovevox!\n재밌는 거 많아~\n놀러와!',
+      minVersion: 3, // Default 29x29!
+      style: 'marker',
+      penPct: 27,
+      doodlePct: 80,
+      ecLevel: 'L',
+      showGuide: false,
+      seed: 23,
+      customIcons: []
+    };
+
+    const QUIET_ZONE = 2.5;
+
+    function renderDoodleQR() {
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const errorBox = document.getElementById('errorBox');
+      const w = canvas.width;
+
+      const url = state.url.trim() || 'https://trovevox.com';
+      let candidates;
+      try {
+        candidates = buildQR(url, state.ecLevel, state.minVersion);
+        errorBox.classList.add('hidden');
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const style = STYLES[state.style] || STYLES.marker;
+      const qrSize = candidates[0].size;
+      const cell = w / (qrSize + QUIET_ZONE * 2);
+      const penW = cell * (state.penPct / 100);
+
+      // Step 1: Build vector strokes & pick best of 8 QR masks
+      const baseRng = mulberry32(state.seed * 7919 + 3);
+      const rawStrokes = buildVectorStrokesForText(state.text, candidates[0], QUIET_ZONE, cell, baseRng);
+
+      let bestQR = candidates[0];
+      let bestScore = -Infinity;
+      for (const cand of candidates) {
+        let score = 0;
+        for (const stroke of rawStrokes) {
+          for (const p of stroke) {
+            const c = Math.floor(p.x / cell - QUIET_ZONE);
+            const r = Math.floor(p.y / cell - QUIET_ZONE);
+            if (r >= 0 && r < qrSize && c >= 0 && c < qrSize && !cand.isProtected[r][c]) {
+              score += cand.mat[r][c] === 1 ? 2 : -1;
+            }
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestQR = cand;
+        }
+      }
+
+      // Step 2: Background
+      ctx.fillStyle = style.bg;
+      ctx.fillRect(0, 0, w, w);
+
+      // Step 3: Draw warped cute Korean + English handwritten strokes
+      const warpedStrokes = warpStrokesToQR(rawStrokes, bestQR, QUIET_ZONE, cell, penW);
+      ctx.save();
+      ctx.strokeStyle = style.ink;
+      ctx.fillStyle = style.ink;
+      ctx.lineWidth = penW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const pts of warpedStrokes) {
+        drawSmoothPolyline(ctx, pts);
+      }
+      ctx.restore();
+
+      // Check which centers are already covered by text strokes
+      const afterText = ctx.getImageData(0, 0, w, w).data;
+      const textCovers = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
+      let naturalHits = 0;
+      for (let r = 0; r < qrSize; r++) {
+        for (let c = 0; c < qrSize; c++) {
+          const cx = Math.round((QUIET_ZONE + c + 0.5) * cell);
+          const cy = Math.round((QUIET_ZONE + r + 0.5) * cell);
+          const idx = (cy * w + cx) * 4;
+          const lum = 0.299 * afterText[idx] + 0.587 * afterText[idx + 1] + 0.114 * afterText[idx + 2];
+          if (lum < 130) {
+            textCovers[r][c] = 1;
+            if (!bestQR.isProtected[r][c] && bestQR.mat[r][c] === 1) naturalHits++;
+          }
+        }
+      }
+
+      // Step 4: PATTERN-TO-CHARACTER TILE MATCHING ENGINE!
+      // Greedily matches multi-cell clusters of uncovered BLACK modules into cute
+      // hand-drawn characters (cat faces, smileys, crowns, flowers, bows, curved arrows,
+      // music notes, exclamation marks, wavy underlines) so plain dots drop by >70%!
+      const rng = mulberry32(state.seed * 104729 + bestQR.mask * 31);
+      const used = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
+      const doodleProb = state.doodlePct / 100;
+
+      const isAvailBlack = (r, c) =>
+        r >= 0 && r < qrSize && c >= 0 && c < qrSize &&
+        !bestQR.isProtected[r][c] && bestQR.mat[r][c] === 1 &&
+        !textCovers[r][c] && !used[r][c];
+
+      const isWhiteCell = (r, c) =>
+        r >= 0 && r < qrSize && c >= 0 && c < qrSize && bestQR.mat[r][c] === 0;
+
+      const markUsed = (r, c, offsets) => {
+        for (const [dr, dc] of offsets) used[r + dr][c + dc] = 1;
+      };
+
+      const cellCenter = (r, c) => [
+        (QUIET_ZONE + c + 0.5) * cell,
+        (QUIET_ZONE + r + 0.5) * cell
+      ];
+
+      const pickColor = () => {
+        if (state.style === 'pop') return rng() < 0.5 ? style.accent : style.accent2;
+        return style.ink;
+      };
+
+      // Helper: guarantee dark core on each required center when using pop accent colors
+      const ensurePopCores = (r, c, offsets) => {
+        if (state.style !== 'pop') return;
+        ctx.save();
+        ctx.fillStyle = style.ink;
+        for (const [dr, dc] of offsets) {
+          const [cx, cy] = cellCenter(r + dr, c + dc);
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(penW * 0.45, cell * 0.17), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      let charCount = 0;
+
+      // Helper to draw a small arrowhead at (x, y) pointing along angle
+      const drawArrowHead = (x, y, angle, size) => {
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(angle - 0.55) * size, y - Math.sin(angle - 0.55) * size);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x - Math.cos(angle + 0.55) * size, y - Math.sin(angle + 0.55) * size);
+        ctx.stroke();
+      };
+
+      if (style.ornaments && doodleProb > 0.05) {
+        // 4A. 3x2 Cat Face (ears [0,0],[0,2], cheeks [1,0],[1,2], :3 mouth [1,1], white [0,1])
+        //     OR 3x2 Crown!
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize - 2; c++) {
+            const req = [[0,0],[0,2],[1,0],[1,1],[1,2]];
+            if (req.every(([dr, dc]) => isAvailBlack(r + dr, c + dc)) && isWhiteCell(r, c + 1)) {
+              markUsed(r, c, req);
+              charCount++;
+              const col = pickColor();
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.fillStyle = col;
+              ctx.lineWidth = penW * 0.92;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+
+              const [x00, y00] = cellCenter(r, c);
+              const [x02, y02] = cellCenter(r, c + 2);
+              const [x10, y10] = cellCenter(r + 1, c);
+              const [x11, y11] = cellCenter(r + 1, c + 1);
+              const [x12, y12] = cellCenter(r + 1, c + 2);
+
+              if (rng() < 0.65) {
+                // Cute Cat Face: pointy ears + eyes + :3 mouth
+                const er = cell * 0.28;
+                ctx.beginPath();
+                ctx.moveTo(x00 - er, y00 + er * 0.6);
+                ctx.lineTo(x00, y00 - er * 0.9);
+                ctx.lineTo(x00 + er, y00 + er * 0.6);
+                ctx.moveTo(x02 - er, y02 + er * 0.6);
+                ctx.lineTo(x02, y02 - er * 0.9);
+                ctx.lineTo(x02 + er, y02 + er * 0.6);
+                ctx.stroke();
+                // Cute eyes
+                ctx.beginPath();
+                ctx.arc(x10, y10, cell * 0.20, 0, Math.PI * 2);
+                ctx.arc(x12, y12, cell * 0.20, 0, Math.PI * 2);
+                ctx.fill();
+                // Cute w-mouth at (1,1)
+                ctx.beginPath();
+                ctx.moveTo(x11 - cell * 0.28, y11 - cell * 0.04);
+                ctx.quadraticCurveTo(x11 - cell * 0.14, y11 + cell * 0.24, x11, y11);
+                ctx.quadraticCurveTo(x11 + cell * 0.14, y11 + cell * 0.24, x11 + cell * 0.28, y11 - cell * 0.04);
+                ctx.stroke();
+              } else {
+                // Cute mini crown
+                ctx.beginPath();
+                ctx.moveTo(x10, y10);
+                ctx.lineTo(x00, y00);
+                ctx.lineTo(x11, y11 - cell * 0.1);
+                ctx.lineTo(x02, y02);
+                ctx.lineTo(x12, y12);
+                ctx.lineTo(x10, y10);
+                ctx.stroke();
+              }
+              ctx.restore();
+              ensurePopCores(r, c, req);
+            }
+          }
+        }
+
+        // 4B. 2x2 Clusters -> Cute 4-petal Flower / Ribbon Bow / Mini Cloud!
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize - 1; c++) {
+            const req = [[0,0],[0,1],[1,0],[1,1]];
+            if (req.every(([dr, dc]) => isAvailBlack(r + dr, c + dc))) {
+              markUsed(r, c, req);
+              charCount++;
+              const col = pickColor();
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.fillStyle = col;
+              ctx.lineWidth = penW * 0.90;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+
+              const [x00, y00] = cellCenter(r, c);
+              const [x01, y01] = cellCenter(r, c + 1);
+              const [x10, y10] = cellCenter(r + 1, c);
+              const [x11, y11] = cellCenter(r + 1, c + 1);
+              const mx = (x00 + x11) * 0.5;
+              const my = (y00 + y11) * 0.5;
+              const kind = rng();
+
+              if (state.customIcons && state.customIcons.length > 0 && rng() < 0.58) {
+                // Draw AI-generated custom theme vector icon inside the 2x2 block!
+                const icon = state.customIcons[Math.floor(rng() * state.customIcons.length)];
+                const bx = (QUIET_ZONE + c) * cell;
+                const by = (QUIET_ZONE + r) * cell;
+                const bw = cell * 2;
+                if (icon && Array.isArray(icon.strokes)) {
+                  ctx.lineWidth = penW * 0.85;
+                  for (const poly of icon.strokes) {
+                    if (!Array.isArray(poly) || poly.length < 2) continue;
+                    ctx.beginPath();
+                    ctx.moveTo(bx + poly[0][0] * bw, by + poly[0][1] * bw);
+                    for (let k = 1; k < poly.length; k++) {
+                      ctx.lineTo(bx + poly[k][0] * bw, by + poly[k][1] * bw);
+                    }
+                    ctx.stroke();
+                  }
+                }
+                // Guarantee clean dark cores at the 4 required module centers so 100% scannable!
+                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
+                  ctx.beginPath();
+                  ctx.arc(px, py, Math.max(penW * 0.48, cell * 0.19), 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+                ensurePopCores(r, c, req);
+                continue;
+              }
+
+              if (kind < 0.40) {
+                // Cute 4-petal flower
+                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
+                  ctx.beginPath();
+                  ctx.arc(px, py, cell * 0.28, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.fillStyle = style.bg;
+                ctx.beginPath();
+                ctx.arc(mx, my, cell * 0.18, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (kind < 0.72) {
+                // Cute ribbon bow
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.bezierCurveTo(x00 - cell * 0.2, y00 - cell * 0.2, x10 - cell * 0.2, y10 + cell * 0.2, mx, my);
+                ctx.bezierCurveTo(x01 + cell * 0.2, y01 - cell * 0.2, x11 + cell * 0.2, y11 + cell * 0.2, mx, my);
+                ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
+                  ctx.beginPath();
+                  ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              } else {
+                // Cute fluffy mini cloud
+                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
+                  ctx.beginPath();
+                  ctx.arc(px, py, cell * 0.30, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(mx, my - cell * 0.12, cell * 0.28, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+              ensurePopCores(r, c, req);
+            }
+          }
+        }
+
+        // 4C. V-Triangle Smiley Face :) ([0,0], [0,2], [1,1] with [0,1] white!)
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize - 2; c++) {
+            const req = [[0,0],[0,2],[1,1]];
+            if (req.every(([dr, dc]) => isAvailBlack(r + dr, c + dc)) && isWhiteCell(r, c + 1)) {
+              markUsed(r, c, req);
+              charCount++;
+              const col = pickColor();
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.fillStyle = col;
+              ctx.lineWidth = penW * 0.90;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+
+              const [x00, y00] = cellCenter(r, c);
+              const [x02, y02] = cellCenter(r, c + 2);
+              const [x11, y11] = cellCenter(r + 1, c + 1);
+
+              // Cute eyes (either dots or happy ^ ^)
+              if (rng() < 0.5) {
+                ctx.beginPath();
+                ctx.arc(x00, y00, cell * 0.21, 0, Math.PI * 2);
+                ctx.arc(x02, y02, cell * 0.21, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                const e = cell * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(x00 - e, y00 + e * 0.4); ctx.quadraticCurveTo(x00, y00 - e * 0.9, x00 + e, y00 + e * 0.4);
+                ctx.moveTo(x02 - e, y02 + e * 0.4); ctx.quadraticCurveTo(x02, y02 - e * 0.9, x02 + e, y02 + e * 0.4);
+                ctx.stroke();
+              }
+              // Cute curved smile passing right through (x11, y11)
+              ctx.beginPath();
+              ctx.moveTo(x11 - cell * 0.42, y11 - cell * 0.14);
+              ctx.quadraticCurveTo(x11, y11 + cell * 0.22, x11 + cell * 0.42, y11 - cell * 0.14);
+              ctx.stroke();
+              ctx.restore();
+              ensurePopCores(r, c, req);
+            }
+          }
+        }
+
+        // 4D. 3-Cell L-Shape Curved Hand-Drawn Arrows (4 orientations: ↳, ↲, ⤵, ↴)
+        const L_SHAPES = [
+          { req: [[0,0],[1,0],[1,1]], clear: [0,1], start: [0,0], ctrl: [1,0], end: [1,1], ang: 0 },
+          { req: [[0,1],[1,0],[1,1]], clear: [0,0], start: [0,1], ctrl: [1,1], end: [1,0], ang: Math.PI },
+          { req: [[0,0],[0,1],[1,1]], clear: [1,0], start: [0,0], ctrl: [0,1], end: [1,1], ang: Math.PI / 2 },
+          { req: [[0,0],[0,1],[1,0]], clear: [1,1], start: [0,1], ctrl: [0,0], end: [1,0], ang: Math.PI / 2 }
+        ];
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize - 1; c++) {
+            for (const sh of L_SHAPES) {
+              if (
+                sh.req.every(([dr, dc]) => isAvailBlack(r + dr, c + dc)) &&
+                isWhiteCell(r + sh.clear[0], c + sh.clear[1])
+              ) {
+                markUsed(r, c, sh.req);
+                charCount++;
+                const col = pickColor();
+                ctx.save();
+                ctx.strokeStyle = col;
+                ctx.lineWidth = penW * 0.92;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const [sx, sy] = cellCenter(r + sh.start[0], c + sh.start[1]);
+                const [kx, ky] = cellCenter(r + sh.ctrl[0], c + sh.ctrl[1]);
+                const [ex, ey] = cellCenter(r + sh.end[0], c + sh.end[1]);
+
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(kx, ky);
+                ctx.lineTo(ex, ey);
+                ctx.stroke();
+                drawArrowHead(ex, ey, sh.ang, cell * 0.30);
+                ctx.restore();
+                ensurePopCores(r, c, sh.req);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 4E. Horizontal Wavy Underlines (len >= 3) with optional cute end-arrow
+      ctx.save();
+      ctx.strokeStyle = style.ink;
+      ctx.lineWidth = penW * 0.90;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let r = 0; r < qrSize; r++) {
+        let c = 0;
+        while (c < qrSize) {
+          if (isAvailBlack(r, c)) {
+            let end = c;
+            while (end + 1 < qrSize && isAvailBlack(r, end + 1)) end++;
+            if (end - c + 1 >= 3) {
+              ctx.beginPath();
+              for (let k = c; k <= end; k++) {
+                used[r][k] = 1;
+                const [x, y] = cellCenter(r, k);
+                if (k === c) ctx.moveTo(x, y);
+                else {
+                  const [prevX] = cellCenter(r, k - 1);
+                  const amp = ((k % 2 === 0 ? 1 : -1) * cell * 0.14);
+                  ctx.quadraticCurveTo((prevX + x) * 0.5, y + amp, x, y);
+                }
+              }
+              ctx.stroke();
+              if (style.ornaments && rng() < 0.35) {
+                const [ex, ey] = cellCenter(r, end);
+                drawArrowHead(ex, ey, 0, cell * 0.28);
+              }
+              charCount++;
+            }
+            c = end + 1;
+          } else c++;
+        }
+      }
+      ctx.restore();
+
+      // 4F. 2-Cell Pairs (Diagonal Music Note ♪, Horizontal Arrow/Eyes, Vertical Exclamation !)
+      if (style.ornaments && doodleProb > 0.1) {
+        // Diagonal Music Note ♪ ([0,1], [1,0] with [0,0] & [1,1] white)
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize - 1; c++) {
+            if (isAvailBlack(r, c + 1) && isAvailBlack(r + 1, c) && isWhiteCell(r, c) && isWhiteCell(r + 1, c + 1)) {
+              if (rng() < 0.75 * doodleProb) {
+                markUsed(r, c, [[0,1],[1,0]]);
+                charCount++;
+                const col = pickColor();
+                ctx.save();
+                ctx.strokeStyle = col;
+                ctx.fillStyle = col;
+                ctx.lineWidth = penW * 0.85;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                const [x01, y01] = cellCenter(r, c + 1);
+                const [x10, y10] = cellCenter(r + 1, c);
+                // Note head at (1,0), stem & cute flag curving to (0,1)
+                ctx.beginPath();
+                ctx.ellipse(x10, y10, cell * 0.25, cell * 0.20, -0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(x10 + cell * 0.16, y10 - cell * 0.08);
+                ctx.lineTo(x01 - cell * 0.12, y01 - cell * 0.18);
+                ctx.quadraticCurveTo(x01 + cell * 0.26, y01 - cell * 0.02, x01 + cell * 0.10, y01 + cell * 0.24);
+                ctx.stroke();
+                ctx.restore();
+                ensurePopCores(r, c, [[0,1],[1,0]]);
+              }
+            }
+          }
+        }
+
+        // Horizontal 2-cell pairs -> cute mini arrow → / happy eyes ^ ^ / mini bow
+        for (let r = 0; r < qrSize; r++) {
+          for (let c = 0; c < qrSize - 1; c++) {
+            if (isAvailBlack(r, c) && isAvailBlack(r, c + 1) && rng() < 0.75 * doodleProb) {
+              markUsed(r, c, [[0,0],[0,1]]);
+              charCount++;
+              const col = pickColor();
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.fillStyle = col;
+              ctx.lineWidth = penW * 0.88;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              const [x1, y1] = cellCenter(r, c);
+              const [x2, y2] = cellCenter(r, c + 1);
+              const kind = rng();
+              if (kind < 0.42) {
+                // Cute mini arrow ->
+                ctx.beginPath();
+                ctx.moveTo(x1 - cell * 0.10, y1);
+                ctx.quadraticCurveTo((x1 + x2) * 0.5, y1 + (rng() - 0.5) * cell * 0.18, x2 + cell * 0.08, y2);
+                ctx.stroke();
+                drawArrowHead(x2 + cell * 0.08, y2, 0, cell * 0.26);
+              } else if (kind < 0.72) {
+                // Cute twin happy eyes ^ ^
+                const e = cell * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(x1 - e, y1 + e * 0.35); ctx.quadraticCurveTo(x1, y1 - e * 0.85, x1 + e, y1 + e * 0.35);
+                ctx.moveTo(x2 - e, y2 + e * 0.35); ctx.quadraticCurveTo(x2, y2 - e * 0.85, x2 + e, y2 + e * 0.35);
+                ctx.stroke();
+              } else {
+                // Cute tiny infinity/wave ~
+                ctx.beginPath();
+                ctx.moveTo(x1 - cell * 0.15, y1 + cell * 0.06);
+                ctx.bezierCurveTo(x1 + cell * 0.15, y1 - cell * 0.28, x2 - cell * 0.15, y2 + cell * 0.28, x2 + cell * 0.15, y2 - cell * 0.06);
+                ctx.stroke();
+              }
+              ctx.restore();
+              ensurePopCores(r, c, [[0,0],[0,1]]);
+            }
+          }
+        }
+
+        // Vertical 2-cell pairs -> cute Exclamation ! or Down-Arrow ↓
+        for (let r = 0; r < qrSize - 1; r++) {
+          for (let c = 0; c < qrSize; c++) {
+            if (isAvailBlack(r, c) && isAvailBlack(r + 1, c) && rng() < 0.72 * doodleProb) {
+              markUsed(r, c, [[0,0],[1,0]]);
+              charCount++;
+              const col = pickColor();
+              ctx.save();
+              ctx.strokeStyle = col;
+              ctx.fillStyle = col;
+              ctx.lineWidth = penW * 0.88;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              const [x1, y1] = cellCenter(r, c);
+              const [x2, y2] = cellCenter(r + 1, c);
+              if (rng() < 0.55) {
+                // Cute exclamation mark !
+                ctx.beginPath();
+                ctx.moveTo(x1, y1 - cell * 0.24);
+                ctx.lineTo(x1, y1 + cell * 0.32);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x2, y2, cell * 0.20, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                // Cute mini down arrow ↓
+                ctx.beginPath();
+                ctx.moveTo(x1, y1 - cell * 0.10);
+                ctx.quadraticCurveTo(x1 + (rng() - 0.5) * cell * 0.18, (y1 + y2) * 0.5, x2, y2 + cell * 0.08);
+                ctx.stroke();
+                drawArrowHead(x2, y2 + cell * 0.08, Math.PI / 2, cell * 0.26);
+              }
+              ctx.restore();
+              ensurePopCores(r, c, [[0,0],[1,0]]);
+            }
+          }
+        }
+      }
+
+      // Step 5: Remaining isolated single BLACK centers (now way fewer!)
+      let singleCount = 0;
+      for (let r = 0; r < qrSize; r++) {
+        for (let c = 0; c < qrSize; c++) {
+          if (!isAvailBlack(r, c)) continue;
+          singleCount++;
+          const [cx, cy] = cellCenter(r, c);
+          let kind = 'dot';
+          if (style.ornaments && rng() < doodleProb * 0.65) {
+            const p = rng();
+            if (p < 0.42) kind = 'asterisk';
+            else if (p < 0.70) kind = 'heart';
+            else if (p < 0.88) kind = 'caret';
+            else kind = 'dash';
+          }
+
+          if (state.style === 'pop' && kind !== 'dot') {
+            const acc = rng() < 0.5 ? style.accent : style.accent2;
+            drawCleanDoodleMark(ctx, cx, cy, cell, kind, acc, penW, rng);
+            drawCleanDoodleMark(ctx, cx, cy, cell * 0.88, 'dot', style.ink, penW * 0.82, rng);
+          } else {
+            drawCleanDoodleMark(ctx, cx, cy, cell, kind, style.ink, penW, rng);
+          }
+        }
+      }
+
+      // Step 6: Tiny micro-guard ONLY if ink still lands on a required WHITE center
+      const preGuard = ctx.getImageData(0, 0, w, w).data;
+      ctx.save();
+      ctx.fillStyle = style.bg;
+      for (let r = 0; r < qrSize; r++) {
+        for (let c = 0; c < qrSize; c++) {
+          if (bestQR.isProtected[r][c] || bestQR.mat[r][c] !== 0) continue;
+          const cx = (QUIET_ZONE + c + 0.5) * cell;
+          const cy = (QUIET_ZONE + r + 0.5) * cell;
+          const idx = (Math.round(cy) * w + Math.round(cx)) * 4;
+          const lum = 0.299 * preGuard[idx] + 0.587 * preGuard[idx + 1] + 0.114 * preGuard[idx + 2];
+          if (lum < 190) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, cell * 0.19, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // Step 7: Draw crisp Finders + Alignment Pattern(s)
+      drawCleanFinder(ctx, 0, 0, QUIET_ZONE, cell, style);
+      drawCleanFinder(ctx, 0, qrSize - 7, QUIET_ZONE, cell, style);
+      drawCleanFinder(ctx, qrSize - 7, 0, QUIET_ZONE, cell, style);
+      for (const [ar, ac] of bestQR.alignCenters) {
+        drawCleanAlignment(ctx, ar, ac, QUIET_ZONE, cell, style);
+      }
+
+      // Step 8: Live pixel verification
+      const verification = verifyRenderedCanvas(canvas, bestQR, QUIET_ZONE);
+
+      if (state.showGuide) {
+        ctx.save();
+        for (let r = 0; r < qrSize; r++) {
+          for (let c = 0; c < qrSize; c++) {
+            const cx = (QUIET_ZONE + c + 0.5) * cell;
+            const cy = (QUIET_ZONE + r + 0.5) * cell;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cell * 0.12, 0, Math.PI * 2);
+            ctx.fillStyle = bestQR.mat[r][c] === 1 ? 'rgba(239, 68, 68, 0.9)' : 'rgba(59, 130, 246, 0.75)';
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      document.getElementById('qrMetaBadge').textContent = `V${bestQR.version} · ${qrSize}×${qrSize}`;
+      document.getElementById('maskStats').textContent =
+        `V${bestQR.version} (${qrSize}×${qrSize}) · 캐릭터/화살표 ${charCount}개 · 잔여 점 ${singleCount}개`;
+
+      const dot = document.getElementById('verifyDot');
+      const title = document.getElementById('verifyTitle');
+      const detail = document.getElementById('verifyDetail');
+      if (verification.ok) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
+        title.textContent = `실제 QR 디코딩 검증 성공 (${verification.accuracy.toFixed(0)}% 일치)`;
+        detail.textContent = verification.decoded;
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0';
+        title.textContent = `부분 불일치 (${verification.mismatches}칸)`;
+        detail.textContent = verification.decoded || '다시 섞기를 눌러보세요';
+      }
+    }
+
+    // =========================================================================
+    // 6. UI BINDINGS
+    // =========================================================================
+    function updateButtons() {
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        const active = btn.dataset.style === state.style;
+        btn.className = `style-btn px-3 py-2 rounded-lg text-xs border text-left transition cursor-pointer ${
+          active
+            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+        }`;
+      });
+      document.querySelectorAll('.ver-btn').forEach(btn => {
+        const active = Number(btn.dataset.ver) === state.minVersion;
+        btn.className = `ver-btn px-2 py-1.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
+          active
+            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+        }`;
+      });
+    }
+
+    const SAMPLES = {
+      1: { url: 'https://trovevox.com', text: '안녕! ♥\n여긴 trovevox!\n재밌는 거 많아~\n놀러와!', ver: 3 },
+      2: { url: 'https://trovevox.com', text: 'Hi! :)\n내 보물창고\ntrovevox.com\n찍어봐♥', ver: 3 },
+      3: { url: 'http://lyra.horse', text: 'Hi!\nCheck out my\nLYRA.HORSE', ver: 1 },
+      4: { url: 'https://cafe.menu', text: 'MENU ♥\n오늘의 coffee\n달달한 디저트~\n주문하기!', ver: 3 }
+    };
+
+    document.getElementById('inputUrl').addEventListener('input', (e) => { state.url = e.target.value; renderDoodleQR(); });
+    document.getElementById('inputText').addEventListener('input', (e) => { state.text = e.target.value; renderDoodleQR(); });
+    document.getElementById('rangePen').addEventListener('input', (e) => {
+      state.penPct = Number(e.target.value);
+      document.getElementById('valPen').textContent = `${state.penPct}%`;
+      renderDoodleQR();
+    });
+    document.getElementById('rangeDoodle').addEventListener('input', (e) => {
+      state.doodlePct = Number(e.target.value);
+      document.getElementById('valDoodle').textContent = `${state.doodlePct}%`;
+      renderDoodleQR();
+    });
+    document.getElementById('selectEc').addEventListener('change', (e) => { state.ecLevel = e.target.value; renderDoodleQR(); });
+    document.getElementById('checkGuide').addEventListener('change', (e) => { state.showGuide = e.target.checked; renderDoodleQR(); });
+    document.getElementById('btnShuffle').addEventListener('click', () => {
+      state.seed = Math.floor(Math.random() * 100000) + 1;
+      renderDoodleQR();
+    });
+
+    document.querySelectorAll('.ver-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.minVersion = Number(btn.dataset.ver);
+        const keyInput = document.getElementById("inputApiKey");
+    const savedKey = sessionStorage.getItem("doodle_qr_gemini_key");
+    if (savedKey && keyInput) {
+      keyInput.value = savedKey;
+      document.getElementById("keySavedBadge").textContent = "세션에 저장됨 ✓";
+    }
+    keyInput?.addEventListener("input", () => {
+      const v = keyInput.value.trim();
+      if (v) {
+        sessionStorage.setItem("doodle_qr_gemini_key", v);
+        document.getElementById("keySavedBadge").textContent = "세션에 저장됨 ✓";
+      } else {
+        sessionStorage.removeItem("doodle_qr_gemini_key");
+        document.getElementById("keySavedBadge").textContent = "이 브라우저 세션에만 임시 보관";
+      }
+    });
+    document.getElementById("btnTopAiGo")?.addEventListener("click", () => {
+      document.getElementById("btnAiDesign")?.click();
+    });
+
+    updateButtons();
+        renderDoodleQR();
+      });
+    });
+
+    document.querySelectorAll('.sample-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = SAMPLES[btn.dataset.sample];
+        state.url = s.url;
+        state.text = s.text;
+        state.minVersion = s.ver;
+        document.getElementById('inputUrl').value = state.url;
+        document.getElementById('inputText').value = state.text;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+
+    document.querySelectorAll('.style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.style = btn.dataset.style;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      const prevGuide = state.showGuide;
+      if (prevGuide) { state.showGuide = false; renderDoodleQR(); }
+      const canvas = document.getElementById('qrCanvas');
+      const link = document.createElement('a');
+      link.download = 'trovevox-doodle-qr.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      if (prevGuide) { state.showGuide = true; renderDoodleQR(); }
+    });
+
+    document.getElementById("btnAiDesign").addEventListener("click", async () => {
+      const btn = document.getElementById("btnAiDesign");
+      const badge = document.getElementById("aiStatusBadge");
+      const note = document.getElementById("aiNote");
+      const chips = document.getElementById("aiIconChips");
+      const prompt = document.getElementById("inputAiPrompt").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "✨ Gemini AI가 디자인 중...";
+      badge.textContent = "생성 중...";
+      note.classList.add("hidden");
+
+      try {
+        const userKey = (document.getElementById("inputApiKey")?.value || "").trim();
+        if (userKey) sessionStorage.setItem("doodle_qr_gemini_key", userKey);
+        const headers = { "Content-Type": "application/json" };
+        if (userKey) headers["x-user-gemini-key"] = userKey;
+        const resp = await fetch("/api/ai-design", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ url: state.url, prompt })
+        });
+        const data = await resp.json();
+        if (data.lines && data.lines.length) {
+          state.text = data.lines.join("\n");
+          document.getElementById("inputText").value = state.text;
+        }
+        if (data.style) state.style = data.style;
+        state.customIcons = Array.isArray(data.customIcons) ? data.customIcons : [];
+        state.seed = Math.floor(Math.random() * 100000) + 1;
+
+        if (data.source === "gemini") {
+          badge.textContent = "Gemini 완료 · " + (data.themeName || "AI");
+          note.classList.add("hidden");
+        } else {
+          badge.textContent = "로컬 폴백 · " + (data.themeName || "기본");
+          if (data.aiError) {
+            note.textContent = "⚠️ " + data.aiError + " (유효한 Gemini API 키를 등록하면 실시간 AI 생성으로 전환됩니다)";
+            note.classList.remove("hidden");
+          }
+        }
+
+        if (state.customIcons.length > 0) {
+          chips.innerHTML = state.customIcons
+            .map(ic => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">🎨 ${ic.name || "아이콘"}</span>`)
+            .join("");
+          chips.classList.remove("hidden");
+        } else {
+          chips.classList.add("hidden");
+        }
+
+        updateButtons();
+        renderDoodleQR();
+      } catch (err) {
+        badge.textContent = "오류";
+        note.textContent = "⚠️ 서버 통신 오류: " + err.message;
+        note.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ AI로 문구 + 맞춤 캐릭터 자동 생성";
+      }
+    });
+
+    window.addEventListener('themechange', renderDoodleQR);
+
+    updateButtons();
+    renderDoodleQR();
+  })();
+  </script>
+</body>
+</html>
