@@ -153,23 +153,15 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <div class="max-w-5xl mx-auto px-4 py-4 sm:py-6 space-y-4">
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+    <header class="flex items-center justify-between gap-3 pb-2.5 border-b border-[var(--border)]">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm select-none">QR</span>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">낙서 QR 스튜디오</h1>
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs select-none">QR</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">낙서 QR 스튜디오</h1>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+        <p class="text-[11px] sm:text-xs text-[var(--muted-foreground)] mt-0.5">
           주소와 문구만 넣으면 실제 카메라로 스캔되는 손그림 낙서 QR 코드를 바로 만들어 드려요
         </p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btnShuffle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer">
-          다시 섞기
-        </button>
-        <button id="btnDownload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-          PNG 저장
-        </button>
       </div>
     </header>
 
@@ -193,11 +185,20 @@
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center doodle-canvas-wrap">
-          <div class="w-full max-w-[460px] mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <button id="btnHighlighterMode" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer">
-              🖍️ 형광펜 칠하기
+          <!-- Unified 4-Button Action Bar -->
+          <div class="w-full max-w-[460px] mb-2.5 grid grid-cols-4 gap-1.5">
+            <button id="btnShuffle" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
+              🎲 다시 섞기
             </button>
-            <span id="canvasModeHint" class="text-[11px] text-[var(--muted-foreground)]">모서리 네모 클릭 → 꾸미기</span>
+            <button id="btnHighlighterMode" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
+              🖍️ 형광펜
+            </button>
+            <button id="btnCornerMode" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
+              ✨ 모서리
+            </button>
+            <button id="btnDownload" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
+              💾 저장
+            </button>
           </div>
 
           <!-- Highlighter Toolbar (shown when highlighter mode is ON or strokes exist) -->
@@ -225,14 +226,20 @@
             <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
           </div>
 
-          <!-- Corner / Alignment Interactive Customization Panel (appears when clicking any of the 3 finders or bottom-right alignment square) -->
+          <!-- Corner / Alignment Interactive Customization Panel (appears when clicking ✨ 모서리 or any of the 4 squares) -->
           <div id="cornerEditorPanel" class="hidden w-full max-w-[460px] mt-3 p-3 rounded-xl bg-[var(--secondary)] border-2 border-[var(--primary)] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span id="cornerEditorTitle" class="text-xs font-bold">↖ 왼쪽 위 사각형 꾸미기</span>
+              <span id="cornerEditorTitle" class="text-xs font-bold">↘ 오른쪽 아래 사각형 꾸미기</span>
               <div class="flex items-center gap-1.5">
                 <button id="btnCornerApplyAll" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">4곳 모두 적용</button>
                 <button id="btnCornerClose" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">닫기 ✕</button>
               </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-c-tab="TL" class="c-tab-btn px-1.5 py-1 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">↖ 좌상</button>
+              <button type="button" data-c-tab="TR" class="c-tab-btn px-1.5 py-1 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">↗ 우상</button>
+              <button type="button" data-c-tab="BL" class="c-tab-btn px-1.5 py-1 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">↙ 좌하</button>
+              <button type="button" data-c-tab="AL" class="c-tab-btn px-1.5 py-1 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">↘ 우하</button>
             </div>
             <div class="space-y-1">
               <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">장식 포인트</span>
@@ -3095,27 +3102,30 @@
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
         }`;
       });
-      // Highlighter mode button & toolbar
+      // Highlighter & Corner mode buttons inside the 4-button bar
       const hlBtn = document.getElementById('btnHighlighterMode');
+      const cornerBtn = document.getElementById('btnCornerMode');
       const hlBar = document.getElementById('highlighterBar');
-      const modeHint = document.getElementById('canvasModeHint');
       const canvasEl = document.getElementById('qrCanvas');
       if (hlBtn) {
-        hlBtn.className = `px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+        hlBtn.className = `px-2 py-1.5 rounded-lg text-xs border transition cursor-pointer whitespace-nowrap ${
           state.highlighterMode
-            ? 'border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
-            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)] font-semibold'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:border-[var(--primary)]'
         }`;
-        hlBtn.textContent = state.highlighterMode ? '🖍️ 형광펜 칠하는 중' : '🖍️ 형광펜 칠하기';
+        hlBtn.textContent = state.highlighterMode ? '🖍️ 칠하는 중' : '🖍️ 형광펜';
+      }
+      if (cornerBtn) {
+        const cornerActive = !!state.selectedCorner;
+        cornerBtn.className = `px-2 py-1.5 rounded-lg text-xs border transition cursor-pointer whitespace-nowrap ${
+          cornerActive
+            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)] font-semibold'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:border-[var(--primary)]'
+        }`;
       }
       if (hlBar) {
         const showBar = state.highlighterMode || state.highlighterStrokes.length > 0;
         hlBar.classList.toggle('hidden', !showBar);
-      }
-      if (modeHint) {
-        modeHint.textContent = state.highlighterMode
-          ? '캔버스 위를 드래그해 칠하세요 (스캔 안전!)'
-          : '모서리 네모 클릭 → 꾸미기';
       }
       if (canvasEl) {
         canvasEl.style.cursor = state.highlighterMode ? 'crosshair' : 'default';
@@ -3142,8 +3152,23 @@
           panel.classList.add('hidden');
         } else {
           panel.classList.remove('hidden');
+          const hasAlignBox = cornerHitBoxes.some(b => b.id === 'AL');
+          if (state.selectedCorner === 'AL' && !hasAlignBox) state.selectedCorner = 'TL';
           const cfg = state.cornerStyles[state.selectedCorner];
           document.getElementById('cornerEditorTitle').textContent = CORNER_LABELS[state.selectedCorner] || '사각형 꾸미기';
+          document.querySelectorAll('.c-tab-btn').forEach(btn => {
+            const id = btn.dataset.cTab;
+            const disabled = id === 'AL' && !hasAlignBox;
+            const active = id === state.selectedCorner;
+            btn.disabled = disabled;
+            btn.className = `c-tab-btn px-1.5 py-1 rounded-md text-[11px] border transition ${
+              disabled
+                ? 'opacity-40 cursor-not-allowed border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+                : active
+                  ? 'cursor-pointer border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+                  : 'cursor-pointer border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]'
+            }`;
+          });
           document.querySelectorAll('.c-theme-btn').forEach(btn => {
             const active = btn.dataset.cTheme === cfg.theme;
             btn.className = `c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border cursor-pointer transition ${
@@ -3228,12 +3253,32 @@
       renderDoodleQR();
     });
 
-    // Highlighter toolbar bindings
+    // Highlighter & Corner mode toolbar bindings
     document.getElementById('btnHighlighterMode').addEventListener('click', () => {
       state.highlighterMode = !state.highlighterMode;
       if (state.highlighterMode) state.selectedCorner = null;
       updateButtons();
       renderDoodleQR();
+    });
+    document.getElementById('btnCornerMode').addEventListener('click', () => {
+      if (state.selectedCorner) {
+        state.selectedCorner = null;
+      } else {
+        const hasAlignBox = cornerHitBoxes.some(b => b.id === 'AL');
+        state.selectedCorner = hasAlignBox ? 'AL' : 'TL';
+        state.highlighterMode = false;
+      }
+      updateButtons();
+      renderDoodleQR();
+    });
+    document.querySelectorAll('.c-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        state.selectedCorner = btn.dataset.cTab;
+        state.highlighterMode = false;
+        updateButtons();
+        renderDoodleQR();
+      });
     });
     document.querySelectorAll('.hl-color-btn').forEach(btn => {
       btn.addEventListener('click', () => {
