@@ -357,24 +357,24 @@
             <div class="flex items-center justify-between gap-3">
               <label for="rangeTextPen" class="text-xs text-[var(--muted-foreground)]">글자 펜 두께</label>
               <div class="flex items-center gap-2 flex-1 max-w-[190px]">
-                <input id="rangeTextPen" type="range" min="16" max="42" value="27" class="w-full" />
-                <span id="valTextPen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
+                <input id="rangeTextPen" type="range" min="16" max="50" value="42" class="w-full" />
+                <span id="valTextPen" class="text-xs font-mono tabular-nums w-10 text-right">42%</span>
               </div>
             </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="rangeDoodlePen" class="text-xs text-[var(--muted-foreground)]">기타 펜 두께</label>
               <div class="flex items-center gap-2 flex-1 max-w-[190px]">
-                <input id="rangeDoodlePen" type="range" min="14" max="36" value="27" class="w-full" />
-                <span id="valDoodlePen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
+                <input id="rangeDoodlePen" type="range" min="14" max="36" value="22" class="w-full" />
+                <span id="valDoodlePen" class="text-xs font-mono tabular-nums w-10 text-right">22%</span>
               </div>
             </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="rangeDoodle" class="text-xs text-[var(--muted-foreground)]">캐릭터·낙서 비율</label>
               <div class="flex items-center gap-2 flex-1 max-w-[190px]">
-                <input id="rangeDoodle" type="range" min="0" max="100" value="80" class="w-full" />
-                <span id="valDoodle" class="text-xs font-mono tabular-nums w-10 text-right">80%</span>
+                <input id="rangeDoodle" type="range" min="0" max="100" value="46" class="w-full" />
+                <span id="valDoodle" class="text-xs font-mono tabular-nums w-10 text-right">46%</span>
               </div>
             </div>
 
@@ -382,12 +382,12 @@
               <div class="flex items-center justify-between gap-3">
                 <label for="rangeTolerance" class="text-xs text-[var(--muted-foreground)]">오차 허용 (가독성 우선)</label>
                 <div class="flex items-center gap-2 flex-1 max-w-[190px]">
-                  <input id="rangeTolerance" type="range" min="0" max="100" step="5" value="0" class="w-full" />
-                  <span id="valTolerance" class="text-xs font-mono tabular-nums w-10 text-right">0%</span>
+                  <input id="rangeTolerance" type="range" min="0" max="100" step="5" value="85" class="w-full" />
+                  <span id="valTolerance" class="text-xs font-mono tabular-nums w-10 text-right">85%</span>
                 </div>
               </div>
               <div id="toleranceHint" class="text-[11px] text-[var(--muted-foreground)] text-right">
-                오류 정정 여력 내 허용 예산: 0 / 7 CW
+                오류 정정(H) 허용 예산: 16 / 22 CW
               </div>
             </div>
 
@@ -1802,10 +1802,10 @@
       style: 'marker',
       cuteMode: true,
       alignTheme: 'cat',
-      textPenPct: 27,
-      doodlePenPct: 27,
-      doodlePct: 80,
-      errorTolerancePct: 0,
+      textPenPct: 42,
+      doodlePenPct: 22,
+      doodlePct: 46,
+      errorTolerancePct: 85,
       ecLevel: 'H',
       showGuide: false,
       seed: 23,
