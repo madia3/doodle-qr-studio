@@ -2852,6 +2852,19 @@
         }
       }
 
+      // Helper matching verifyRenderedCanvas's exact 5-point center sampling
+      const sample5Lum = (imgData, r, c) => {
+        const cx = (QUIET_ZONE + c + 0.5) * cell;
+        const cy = (QUIET_ZONE + r + 0.5) * cell;
+        const offs = [[0, 0], [-0.08, 0], [0.08, 0], [0, -0.08], [0, 0.08]];
+        let lum = 0;
+        for (const [ox, oy] of offs) {
+          const idx = (Math.round(cy + oy * cell) * w + Math.round(cx + ox * cell)) * 4;
+          lum += 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+        }
+        return lum / offs.length;
+      };
+
       // Error-tolerance CW budget (strictly bounded within RS error-correction capacity with 1 CW safety margin per block)
       const safeMaxPerBlock = Math.max(0, bestQR.maxErrPerBlock - 1);
       const blockBudget = Math.floor(safeMaxPerBlock * (state.errorTolerancePct / 100));
@@ -2871,13 +2884,14 @@
         return true;
       };
 
-      // Pre-reserve budget for text-stroke white-guard holes (Priority 1 for readability!)
+      // Pre-reserve budget ONLY for white modules actually darkened by text strokes (Priority 1 for readability!)
+      const preStep5 = ctx.getImageData(0, 0, w, w).data;
       const skipWhiteGuard = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
       if (blockBudget > 0) {
         for (let r = 0; r < qrSize; r++) {
           for (let c = 0; c < qrSize; c++) {
             if (bestQR.isProtected[r][c] || bestQR.mat[r][c] !== 0) continue;
-            if (!textCovers[r][c]) continue;
+            if (sample5Lum(preStep5, r, c) >= 165) continue;
             const [cx, cy] = cellCenter(r, c);
             if (inTextZone(cx, cy) && trySacrificeCell(r, c)) {
               skipWhiteGuard[r][c] = 1;
@@ -2925,22 +2939,31 @@
         }
       }
 
-      // Step 6: Tiny micro-guard ONLY if ink still lands on a required WHITE center
+      // Step 6: Accurate 5-point micro-guard for WHITE & un-sacrificed BLACK centers so RS budget is never exceeded
       const preGuard = ctx.getImageData(0, 0, w, w).data;
       ctx.save();
-      ctx.fillStyle = style.bg;
       for (let r = 0; r < qrSize; r++) {
         for (let c = 0; c < qrSize; c++) {
-          if (bestQR.isProtected[r][c] || bestQR.mat[r][c] !== 0) continue;
-          if (skipWhiteGuard[r][c]) continue;
+          if (bestQR.isProtected[r][c]) continue;
+          const lum = sample5Lum(preGuard, r, c);
           const cx = (QUIET_ZONE + c + 0.5) * cell;
           const cy = (QUIET_ZONE + r + 0.5) * cell;
-          const idx = (Math.round(cy) * w + Math.round(cx)) * 4;
-          const lum = 0.299 * preGuard[idx] + 0.587 * preGuard[idx + 1] + 0.114 * preGuard[idx + 2];
-          if (lum < 190) {
-            if (blockBudget > 0 && inTextZone(cx, cy) && trySacrificeCell(r, c)) continue;
+          if (bestQR.mat[r][c] === 0) {
+            if (skipWhiteGuard[r][c]) continue;
+            if (lum < 165) {
+              if (blockBudget > 0 && inTextZone(cx, cy) && trySacrificeCell(r, c)) continue;
+              ctx.fillStyle = style.bg;
+              ctx.beginPath();
+              ctx.arc(cx, cy, cell * 0.25, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (lum >= 135) {
+            // Reinforce any non-sacrificed BLACK module whose center wasn't dark enough
+            const cw = bestQR.cwMap[r][c];
+            if (cw >= 0 && spentCW.has(cw)) continue;
+            ctx.fillStyle = style.ink;
             ctx.beginPath();
-            ctx.arc(cx, cy, cell * 0.19, 0, Math.PI * 2);
+            ctx.arc(cx, cy, cell * 0.22, 0, Math.PI * 2);
             ctx.fill();
           }
         }
