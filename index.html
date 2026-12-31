@@ -193,19 +193,91 @@
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center doodle-canvas-wrap">
-          <div class="w-full max-w-[460px] mb-3 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)]">미리보기 비교</span>
+          <div class="w-full max-w-[460px] mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btnHighlighterMode" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer">
+                🖍️ 형광펜 칠하기
+              </button>
+              <span id="canvasModeHint" class="text-[11px] text-[var(--muted-foreground)] hidden sm:inline">모서리 네모 클릭 → 꾸미기</span>
+            </div>
             <div class="inline-flex rounded-lg p-0.5 bg-[var(--secondary)] border border-[var(--border)]">
               <button type="button" data-cute="0" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">원본</button>
               <button type="button" data-cute="1" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">✨ 귀여운 버전</button>
             </div>
           </div>
-          <div class="w-full max-w-[460px] aspect-square rounded-xl overflow-hidden shadow-sm border border-[var(--border)] bg-white">
-            <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
+
+          <!-- Highlighter Toolbar (shown when highlighter mode is ON or strokes exist) -->
+          <div id="highlighterBar" class="hidden w-full max-w-[460px] mb-2.5 px-3 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">색상</span>
+              <button type="button" data-hl-color="yellow" title="파스텔 옐로우" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#FFE87D"></button>
+              <button type="button" data-hl-color="pink" title="파스텔 핑크" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#FFC6D6"></button>
+              <button type="button" data-hl-color="mint" title="파스텔 민트" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#B0EEDC"></button>
+              <button type="button" data-hl-color="sky" title="파스텔 스카이" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#B6DEFF"></button>
+              <button type="button" data-hl-color="lavender" title="파스텔 라벤더" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#DAC6FF"></button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
+                <button type="button" data-hl-size="sm" class="hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">얇게</button>
+                <button type="button" data-hl-size="md" class="hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">보통</button>
+                <button type="button" data-hl-size="lg" class="hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">굵게</button>
+              </div>
+              <button id="btnHlUndo" type="button" class="px-2 py-1 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">↩ 되돌리기</button>
+              <button id="btnHlClear" type="button" class="px-2 py-1 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--error)] text-[var(--muted-foreground)] cursor-pointer">지우기</button>
+            </div>
           </div>
+
+          <div class="w-full max-w-[460px] aspect-square rounded-xl overflow-hidden shadow-sm border border-[var(--border)] bg-white relative">
+            <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block touch-none"></canvas>
+          </div>
+
+          <!-- Corner / Alignment Interactive Customization Panel (appears when clicking any of the 3 finders or bottom-right alignment square) -->
+          <div id="cornerEditorPanel" class="hidden w-full max-w-[460px] mt-3 p-3 rounded-xl bg-[var(--secondary)] border-2 border-[var(--primary)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="cornerEditorTitle" class="text-xs font-bold">↖ 왼쪽 위 사각형 꾸미기</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnCornerApplyAll" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">4곳 모두 적용</button>
+                <button id="btnCornerClose" type="button" class="px-2 py-0.5 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">닫기 ✕</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">장식 포인트</span>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-c-theme="classic" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">⬜ 없음</button>
+                <button type="button" data-c-theme="cat" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">🐱 고양이</button>
+                <button type="button" data-c-theme="bear" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">🐻 곰돌이</button>
+                <button type="button" data-c-theme="bunny" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">🐰 토끼</button>
+                <button type="button" data-c-theme="ribbon" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">🎀 리본</button>
+                <button type="button" data-c-theme="sprout" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">🌱 새싹</button>
+                <button type="button" data-c-theme="crown" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">👑 왕관</button>
+                <button type="button" data-c-theme="star" class="c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border bg-[var(--card)] cursor-pointer">✨ 별</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+              <div class="flex items-center gap-1">
+                <span class="text-[11px] text-[var(--muted-foreground)] mr-0.5">모서리</span>
+                <button type="button" data-c-round="sharp" class="c-round-btn px-2 py-0.5 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">각지게</button>
+                <button type="button" data-c-round="soft" class="c-round-btn px-2 py-0.5 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">둥글게</button>
+                <button type="button" data-c-round="pill" class="c-round-btn px-2 py-0.5 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">몽글게</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-[var(--muted-foreground)]">색상</span>
+                <button type="button" data-c-ink="default" title="기본 잉크" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:linear-gradient(135deg,#111827 50%,#4B5563 50%)"></button>
+                <button type="button" data-c-ink="#182A4F" title="딥 네이비" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#182A4F"></button>
+                <button type="button" data-c-ink="#6B2142" title="다크 베리" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#6B2142"></button>
+                <button type="button" data-c-ink="#1B4332" title="포레스트" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#1B4332"></button>
+                <button type="button" data-c-ink="#4A2C2A" title="초코 브라운" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#4A2C2A"></button>
+                <label class="inline-flex items-center gap-1 text-[11px] ml-1 cursor-pointer select-none">
+                  <input id="checkCornerBlush" type="checkbox" class="rounded accent-[var(--primary)]" />
+                  볼터치
+                </label>
+              </div>
+            </div>
+          </div>
+
           <div class="w-full max-w-[460px] mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <span id="maskStats">V3 (29×29) · 최적 마스크 #0</span>
-            <span>지금 바로 폰 카메라로 찍어보세요!</span>
+            <span>모서리 네모를 클릭해 꾸미거나 폰으로 스캔해 보세요!</span>
           </div>
         </div>
 
@@ -1202,7 +1274,193 @@
       ctx.restore();
     }
 
-    function drawCleanFinder(ctx, tr, tc, quietZone, cell, style, cuteMode) {
+    const HIGHLIGHTER_COLORS = {
+      yellow:   'rgba(255, 232, 125, 0.56)',
+      pink:     'rgba(255, 198, 214, 0.56)',
+      mint:     'rgba(176, 238, 220, 0.56)',
+      sky:      'rgba(182, 222, 255, 0.56)',
+      lavender: 'rgba(218, 198, 255, 0.56)'
+    };
+    const HIGHLIGHTER_SIZES = { sm: 0.022, md: 0.038, lg: 0.058 };
+
+    function drawUserHighlighterStrokes(ctx, strokes, canvasSize) {
+      if (!strokes || strokes.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const st of strokes) {
+        if (!st.pts || st.pts.length === 0) continue;
+        const color = HIGHLIGHTER_COLORS[st.color] || HIGHLIGHTER_COLORS.yellow;
+        const width = (HIGHLIGHTER_SIZES[st.size] || HIGHLIGHTER_SIZES.md) * canvasSize;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        if (st.pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(st.pts[0].x * canvasSize, st.pts[0].y * canvasSize, width * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(st.pts[0].x * canvasSize, st.pts[0].y * canvasSize);
+          for (let i = 1; i < st.pts.length - 1; i++) {
+            const mx = (st.pts[i].x + st.pts[i + 1].x) * 0.5 * canvasSize;
+            const my = (st.pts[i].y + st.pts[i + 1].y) * 0.5 * canvasSize;
+            ctx.quadraticCurveTo(st.pts[i].x * canvasSize, st.pts[i].y * canvasSize, mx, my);
+          }
+          const last = st.pts[st.pts.length - 1];
+          ctx.lineTo(last.x * canvasSize, last.y * canvasSize);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Shared scan-safe top-edge ornament renderer for both 7x7 finders and 5x5 alignment pattern
+    function drawCornerOrnament(ctx, x, y, spanCells, cell, inkColor, theme, isSafeTop) {
+      if (!theme || theme === 'classic') return;
+      const boxW = spanCells * cell;
+      const hScale = isSafeTop ? 1.45 : 1.0; // Quiet-zone top (TL/TR) can be taller; data-adjacent (BL/AL) stays <= 0.36*cell
+      const leftX = x + boxW * 0.23;
+      const rightX = x + boxW * 0.77;
+      const midX = x + boxW * 0.5;
+
+      ctx.save();
+      if (theme === 'cat') {
+        const drawCatEar = (cx, dir) => {
+          const w = cell * (isSafeTop ? 0.72 : 0.58);
+          const h = cell * 0.44 * hScale;
+          ctx.fillStyle = inkColor;
+          ctx.beginPath();
+          ctx.moveTo(cx - w, y + cell * 0.22);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.12, y - h, cx + w, y + cell * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#FFB6C6';
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.52, y + cell * 0.14);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.06, y - h * 0.50, cx + w * 0.52, y + cell * 0.14);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawCatEar(leftX, -1);
+        drawCatEar(rightX, 1);
+      } else if (theme === 'bear') {
+        const drawBearEar = (cx) => {
+          const rx = cell * (isSafeTop ? 0.68 : 0.56);
+          const ry = cell * 0.40 * hScale;
+          ctx.fillStyle = inkColor;
+          ctx.beginPath();
+          ctx.ellipse(cx, y + cell * 0.06, rx, ry, 0, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#FFD6A5';
+          ctx.beginPath();
+          ctx.ellipse(cx, y + cell * 0.06, rx * 0.56, ry * 0.55, 0, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawBearEar(leftX);
+        drawBearEar(rightX);
+      } else if (theme === 'bunny') {
+        const drawBunnyEar = (cx, dir) => {
+          ctx.save();
+          ctx.translate(cx, y + cell * 0.04);
+          ctx.rotate(dir * 0.34);
+          const rx = cell * (isSafeTop ? 0.78 : 0.64);
+          const ry = cell * 0.24 * hScale;
+          ctx.fillStyle = inkColor;
+          ctx.beginPath();
+          ctx.ellipse(0, -ry * 0.58, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFCED9';
+          ctx.beginPath();
+          ctx.ellipse(0, -ry * 0.50, rx * 0.65, ry * 0.54, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawBunnyEar(x + boxW * 0.29, -1);
+        drawBunnyEar(x + boxW * 0.71, 1);
+      } else if (theme === 'ribbon') {
+        const ry = y - cell * 0.08 * hScale;
+        const rw = cell * (isSafeTop ? 0.64 : 0.48);
+        const rh = cell * 0.24 * hScale;
+        ctx.fillStyle = '#FF7B9C';
+        ctx.beginPath();
+        ctx.ellipse(midX - rw * 1.05, ry, rw, rh, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX + rw * 1.05, ry, rw, rh, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFCED9';
+        ctx.beginPath();
+        ctx.ellipse(midX - rw * 1.05, ry, rw * 0.5, rh * 0.46, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX + rw * 1.05, ry, rw * 0.5, rh * 0.46, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF6280';
+        ctx.beginPath();
+        ctx.arc(midX, ry, cell * (isSafeTop ? 0.24 : 0.20), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (theme === 'sprout') {
+        const sy = y + cell * 0.02;
+        const stemH = cell * 0.20 * hScale;
+        ctx.strokeStyle = '#5BB89E';
+        ctx.lineWidth = Math.max(2, cell * 0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(midX, sy);
+        ctx.lineTo(midX, sy - stemH);
+        ctx.stroke();
+        const lw = cell * (isSafeTop ? 0.52 : 0.40);
+        const lh = cell * 0.18 * hScale;
+        ctx.fillStyle = '#76CDB9';
+        ctx.beginPath();
+        ctx.ellipse(midX - lw, sy - stemH * 0.9, lw, lh, -0.30, 0, Math.PI * 2);
+        ctx.ellipse(midX + lw, sy - stemH * 0.9, lw, lh, 0.30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#B8F0DF';
+        ctx.beginPath();
+        ctx.ellipse(midX - lw, sy - stemH * 0.95, lw * 0.5, lh * 0.45, -0.30, 0, Math.PI * 2);
+        ctx.ellipse(midX + lw, sy - stemH * 0.95, lw * 0.5, lh * 0.45, 0.30, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (theme === 'crown') {
+        const cw = cell * (isSafeTop ? 0.95 : 0.78);
+        const ch = cell * 0.34 * hScale;
+        ctx.fillStyle = '#FFBA52';
+        ctx.beginPath();
+        ctx.moveTo(midX - cw, y + cell * 0.06);
+        ctx.lineTo(midX - cw * 0.85, y - ch);
+        ctx.lineTo(midX - cw * 0.35, y - ch * 0.35);
+        ctx.lineTo(midX, y - ch * 1.05);
+        ctx.lineTo(midX + cw * 0.35, y - ch * 0.35);
+        ctx.lineTo(midX + cw * 0.85, y - ch);
+        ctx.lineTo(midX + cw, y + cell * 0.06);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FF6280';
+        ctx.beginPath();
+        ctx.arc(midX, y - ch * 0.25, cell * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (theme === 'star') {
+        const draw4Star = (sx, sy, rad, color) => {
+          const inner = rad * 0.34;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - rad);
+          ctx.quadraticCurveTo(sx + inner, sy - inner, sx + rad, sy);
+          ctx.quadraticCurveTo(sx + inner, sy + inner, sx, sy + rad);
+          ctx.quadraticCurveTo(sx - inner, sy + inner, sx - rad, sy);
+          ctx.quadraticCurveTo(sx - inner, sy - inner, sx, sy - rad);
+          ctx.closePath();
+          ctx.fill();
+        };
+        const rBig = cell * 0.26 * hScale;
+        const rSmall = cell * 0.16 * hScale;
+        draw4Star(midX, y - rBig * 0.55, rBig, '#FFBA52');
+        draw4Star(midX - cell * 0.65, y - rSmall * 0.6, rSmall, '#FF6280');
+        draw4Star(midX + cell * 0.65, y - rSmall * 0.6, rSmall, '#76CDB9');
+      }
+      ctx.restore();
+    }
+
+    function drawCleanFinder(ctx, tr, tc, quietZone, cell, style, cuteMode, cornerCfg, isSafeTop) {
       const x = (quietZone + tc) * cell;
       const y = (quietZone + tr) * cell;
       const s7 = 7 * cell;
@@ -1215,11 +1473,34 @@
         ctx.roundRect(bx, by, bs, bs, rad);
         ctx.fill();
       };
+
+      const cfg = cornerCfg || { theme: 'classic', round: 'soft', ink: 'default', blush: false };
+      const inkColor = (cuteMode && cfg.ink && cfg.ink !== 'default') ? cfg.ink : style.ink;
+
+      if (cuteMode && cfg.theme && cfg.theme !== 'classic') {
+        drawCornerOrnament(ctx, x, y, 7, cell, inkColor, cfg.theme, isSafeTop);
+      }
+
       if (cuteMode) {
-        // Soft rounded 7x7 / 5x5 / 3x3 finder preserving exact 1:1:3:1:1 ratio
-        box(x, y, s7, style.ink, cell * 1.05);
-        box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.72);
-        box(x + 2 * cell, y + 2 * cell, 3 * cell, style.ink, cell * 0.55);
+        const rMode = cfg.round || 'soft';
+        const rads = rMode === 'sharp'
+          ? [cell * 0.22, cell * 0.15, cell * 0.12]
+          : rMode === 'pill'
+            ? [cell * 1.55, cell * 1.08, cell * 0.82]
+            : [cell * 1.05, cell * 0.72, cell * 0.55];
+        box(x, y, s7, inkColor, rads[0]);
+        box(x + cell, y + cell, 5 * cell, style.bg, rads[1]);
+        box(x + 2 * cell, y + 2 * cell, 3 * cell, inkColor, rads[2]);
+
+        if (cfg.blush) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 152, 176, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(x + cell * 1.62, y + cell * 5.45, cell * 0.36, cell * 0.20, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + cell * 5.38, y + cell * 5.45, cell * 0.36, cell * 0.20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       } else {
         box(x, y, s7, style.ink, cell * 0.24);
         box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.16);
@@ -1227,7 +1508,7 @@
       }
     }
 
-    function drawCleanAlignment(ctx, cr, cc, quietZone, cell, style, cuteMode, alignTheme) {
+    function drawCleanAlignment(ctx, cr, cc, quietZone, cell, style, cuteMode, cornerCfg) {
       const x = (quietZone + cc - 2) * cell;
       const y = (quietZone + cr - 2) * cell;
       const box = (bx, by, bs, color, rad) => {
@@ -1244,105 +1525,24 @@
         return;
       }
 
-      const theme = alignTheme || 'cat';
+      const cfg = cornerCfg || { theme: 'cat', round: 'soft', ink: 'default', blush: true };
+      const inkColor = (cfg.ink && cfg.ink !== 'default') ? cfg.ink : style.ink;
+
       ctx.save();
+      drawCornerOrnament(ctx, x, y, 5, cell, inkColor, cfg.theme, false);
 
-      // Safe top-edge ornament (strictly <= 0.36*cell overhang so row cr-3 sampling at y-0.5*cell is untouched)
-      if (theme === 'cat') {
-        const drawCatEar = (cx, dir) => {
-          ctx.fillStyle = style.ink;
-          ctx.beginPath();
-          ctx.moveTo(cx - cell * 0.58, y + cell * 0.22);
-          ctx.quadraticCurveTo(cx + dir * cell * 0.10, y - cell * 0.44, cx + cell * 0.58, y + cell * 0.22);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#FFB6C6';
-          ctx.beginPath();
-          ctx.moveTo(cx - cell * 0.30, y + cell * 0.14);
-          ctx.quadraticCurveTo(cx + dir * cell * 0.06, y - cell * 0.22, cx + cell * 0.30, y + cell * 0.14);
-          ctx.closePath();
-          ctx.fill();
-        };
-        drawCatEar(x + cell * 1.15, -1);
-        drawCatEar(x + cell * 3.85, 1);
-      } else if (theme === 'bear') {
-        const drawBearEar = (cx) => {
-          ctx.fillStyle = style.ink;
-          ctx.beginPath();
-          ctx.ellipse(cx, y + cell * 0.06, cell * 0.56, cell * 0.40, 0, Math.PI, Math.PI * 2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#FFD6A5';
-          ctx.beginPath();
-          ctx.ellipse(cx, y + cell * 0.06, cell * 0.32, cell * 0.22, 0, Math.PI, Math.PI * 2);
-          ctx.closePath();
-          ctx.fill();
-        };
-        drawBearEar(x + cell * 1.15);
-        drawBearEar(x + cell * 3.85);
-      } else if (theme === 'bunny') {
-        const drawBunnyEar = (cx, dir) => {
-          ctx.save();
-          ctx.translate(cx, y + cell * 0.04);
-          ctx.rotate(dir * 0.34);
-          ctx.fillStyle = style.ink;
-          ctx.beginPath();
-          ctx.ellipse(0, -cell * 0.14, cell * 0.64, cell * 0.24, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#FFCED9';
-          ctx.beginPath();
-          ctx.ellipse(0, -cell * 0.12, cell * 0.42, cell * 0.13, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        };
-        drawBunnyEar(x + cell * 1.45, -1);
-        drawBunnyEar(x + cell * 3.55, 1);
-      } else if (theme === 'ribbon') {
-        const rx = x + cell * 2.5;
-        const ry = y - cell * 0.08;
-        ctx.fillStyle = '#FF7B9C';
-        ctx.beginPath();
-        ctx.ellipse(rx - cell * 0.52, ry, cell * 0.48, cell * 0.24, -0.22, 0, Math.PI * 2);
-        ctx.ellipse(rx + cell * 0.52, ry, cell * 0.48, cell * 0.24, 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FFCED9';
-        ctx.beginPath();
-        ctx.ellipse(rx - cell * 0.52, ry, cell * 0.24, cell * 0.11, -0.22, 0, Math.PI * 2);
-        ctx.ellipse(rx + cell * 0.52, ry, cell * 0.24, cell * 0.11, 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FF6280';
-        ctx.beginPath();
-        ctx.arc(rx, ry, cell * 0.20, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (theme === 'sprout') {
-        const sx = x + cell * 2.5;
-        const sy = y + cell * 0.02;
-        ctx.strokeStyle = '#5BB89E';
-        ctx.lineWidth = Math.max(2, cell * 0.14);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx, sy - cell * 0.20);
-        ctx.stroke();
-        ctx.fillStyle = '#76CDB9';
-        ctx.beginPath();
-        ctx.ellipse(sx - cell * 0.40, sy - cell * 0.18, cell * 0.40, cell * 0.18, -0.30, 0, Math.PI * 2);
-        ctx.ellipse(sx + cell * 0.40, sy - cell * 0.18, cell * 0.40, cell * 0.18, 0.30, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#B8F0DF';
-        ctx.beginPath();
-        ctx.ellipse(sx - cell * 0.40, sy - cell * 0.19, cell * 0.20, cell * 0.08, -0.30, 0, Math.PI * 2);
-        ctx.ellipse(sx + cell * 0.40, sy - cell * 0.19, cell * 0.20, cell * 0.08, 0.30, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const rMode = cfg.round || 'soft';
+      const rads = rMode === 'sharp'
+        ? [cell * 0.22, cell * 0.14, cell * 0.14]
+        : rMode === 'pill'
+          ? [cell * 1.25, cell * 0.78, cell * 0.48]
+          : [cell * 0.88, cell * 0.55, cell * 0.36];
 
-      // Soft rounded 5x5 / 3x3 / 1x1 alignment pattern
-      box(x, y, 5 * cell, style.ink, cell * 0.88);
-      box(x + cell, y + cell, 3 * cell, style.bg, cell * 0.55);
-      box(x + 2 * cell, y + 2 * cell, cell, style.ink, cell * 0.36);
+      box(x, y, 5 * cell, inkColor, rads[0]);
+      box(x + cell, y + cell, 3 * cell, style.bg, rads[1]);
+      box(x + 2 * cell, y + 2 * cell, cell, inkColor, rads[2]);
 
-      // Soft pastel pink cheek blush inside the 3x3 white ring (composited luminance > 210, 100% scan-safe)
-      if (theme !== 'classic') {
+      if (cfg.blush) {
         ctx.fillStyle = 'rgba(255, 152, 176, 0.50)';
         ctx.beginPath();
         ctx.ellipse(x + cell * 1.48, y + cell * 3.44, cell * 0.30, cell * 0.18, 0, 0, Math.PI * 2);
@@ -1631,8 +1831,28 @@
       ecLevel: 'H',
       showGuide: false,
       seed: 23,
-      customIcons: []
+      customIcons: [],
+      highlighterMode: false,
+      highlighterColor: 'yellow',
+      highlighterSize: 'md',
+      highlighterStrokes: [],
+      selectedCorner: null, // 'TL' | 'TR' | 'BL' | 'AL' | null
+      cornerStyles: {
+        TL: { theme: 'classic', round: 'soft', ink: 'default', blush: false },
+        TR: { theme: 'classic', round: 'soft', ink: 'default', blush: false },
+        BL: { theme: 'classic', round: 'soft', ink: 'default', blush: false },
+        AL: { theme: 'cat',     round: 'soft', ink: 'default', blush: true }
+      }
     };
+
+    const CORNER_LABELS = {
+      TL: '↖ 왼쪽 위 큰 사각형 꾸미기',
+      TR: '↗ 오른쪽 위 큰 사각형 꾸미기',
+      BL: '↙ 왼쪽 아래 큰 사각형 꾸미기',
+      AL: '↘ 오른쪽 아래 사각형 꾸미기'
+    };
+    let cornerHitBoxes = [];
+    let isExportingPng = false;
 
     const QUIET_ZONE = 2.5;
 
@@ -1687,11 +1907,12 @@
       ctx.fillStyle = style.bg;
       ctx.fillRect(0, 0, w, w);
 
-      // Step 2.5: Back-layer cute point-color decorations (strictly BEHIND text & QR data dots)
+      // Step 2.5: Back-layer decorations & user highlighter strokes (strictly BEHIND text & QR data dots)
       if (state.cuteMode) {
         drawCuteBackDecorations(ctx, decorMeta, cell);
         drawCuteSparkles(ctx, bestQR, QUIET_ZONE, cell, decorMeta, mulberry32(state.seed * 3137 + 91));
       }
+      drawUserHighlighterStrokes(ctx, state.highlighterStrokes, w);
 
       // Step 3: Draw warped cute Korean + English handwritten strokes
       // Use a stable reference width for warping & textCovers so changing textPenPct ONLY adjusts text thickness (never moves/alters characters!)
@@ -2424,16 +2645,51 @@
       }
       ctx.restore();
 
-      // Step 7: Draw crisp Finders + Alignment Pattern(s)
-      drawCleanFinder(ctx, 0, 0, QUIET_ZONE, cell, style, state.cuteMode);
-      drawCleanFinder(ctx, 0, qrSize - 7, QUIET_ZONE, cell, style, state.cuteMode);
-      drawCleanFinder(ctx, qrSize - 7, 0, QUIET_ZONE, cell, style, state.cuteMode);
+      // Step 7: Draw crisp Finders + Alignment Pattern(s) with per-corner customization
+      drawCleanFinder(ctx, 0, 0, QUIET_ZONE, cell, style, state.cuteMode, state.cornerStyles.TL, true);
+      drawCleanFinder(ctx, 0, qrSize - 7, QUIET_ZONE, cell, style, state.cuteMode, state.cornerStyles.TR, true);
+      drawCleanFinder(ctx, qrSize - 7, 0, QUIET_ZONE, cell, style, state.cuteMode, state.cornerStyles.BL, false);
       for (const [ar, ac] of bestQR.alignCenters) {
-        drawCleanAlignment(ctx, ar, ac, QUIET_ZONE, cell, style, state.cuteMode, state.alignTheme);
+        drawCleanAlignment(ctx, ar, ac, QUIET_ZONE, cell, style, state.cuteMode, state.cornerStyles.AL);
+      }
+
+      // Record hitboxes (normalized 0..1) for the 3 finders + bottom-right alignment square
+      cornerHitBoxes = [
+        { id: 'TL', x: (QUIET_ZONE * cell) / w, y: (QUIET_ZONE * cell) / w, w: (7 * cell) / w, h: (7 * cell) / w },
+        { id: 'TR', x: ((QUIET_ZONE + qrSize - 7) * cell) / w, y: (QUIET_ZONE * cell) / w, w: (7 * cell) / w, h: (7 * cell) / w },
+        { id: 'BL', x: (QUIET_ZONE * cell) / w, y: ((QUIET_ZONE + qrSize - 7) * cell) / w, w: (7 * cell) / w, h: (7 * cell) / w }
+      ];
+      if (bestQR.alignCenters.length > 0) {
+        const [ar, ac] = bestQR.alignCenters[bestQR.alignCenters.length - 1];
+        cornerHitBoxes.push({
+          id: 'AL',
+          x: ((QUIET_ZONE + ac - 2) * cell) / w,
+          y: ((QUIET_ZONE + ar - 2) * cell) / w,
+          w: (5 * cell) / w,
+          h: (5 * cell) / w
+        });
+      } else if (state.selectedCorner === 'AL') {
+        state.selectedCorner = null;
       }
 
       // Step 8: Live pixel verification
       const verification = verifyRenderedCanvas(canvas, bestQR, QUIET_ZONE);
+
+      // Draw selection outline for the currently edited corner (never included in PNG export or verification)
+      if (state.selectedCorner && !isExportingPng) {
+        const hb = cornerHitBoxes.find(b => b.id === state.selectedCorner);
+        if (hb) {
+          ctx.save();
+          const pad = cell * 0.45;
+          ctx.strokeStyle = '#3b82f6';
+          ctx.lineWidth = Math.max(4, cell * 0.14);
+          ctx.setLineDash([cell * 0.35, cell * 0.25]);
+          ctx.beginPath();
+          ctx.roundRect(hb.x * w - pad, hb.y * w - pad, hb.w * w + pad * 2, hb.h * w + pad * 2, cell * 0.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
 
       if (state.showGuide) {
         ctx.save();
@@ -2523,13 +2779,87 @@
         }`;
       });
       document.querySelectorAll('.align-btn').forEach(btn => {
-        const active = state.cuteMode && btn.dataset.align === state.alignTheme;
+        const active = state.cuteMode && btn.dataset.align === state.cornerStyles.AL.theme;
         btn.className = `align-btn px-2 py-1.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
           active
             ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold'
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
         } ${state.cuteMode ? '' : 'opacity-65'}`;
       });
+
+      // Highlighter mode button & toolbar
+      const hlBtn = document.getElementById('btnHighlighterMode');
+      const hlBar = document.getElementById('highlighterBar');
+      const modeHint = document.getElementById('canvasModeHint');
+      const canvasEl = document.getElementById('qrCanvas');
+      if (hlBtn) {
+        hlBtn.className = `px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+          state.highlighterMode
+            ? 'border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+        }`;
+        hlBtn.textContent = state.highlighterMode ? '🖍️ 형광펜 칠하는 중' : '🖍️ 형광펜 칠하기';
+      }
+      if (hlBar) {
+        const showBar = state.highlighterMode || state.highlighterStrokes.length > 0;
+        hlBar.classList.toggle('hidden', !showBar);
+      }
+      if (modeHint) {
+        modeHint.textContent = state.highlighterMode
+          ? '캔버스 위를 드래그해 칠하세요 (스캔 안전!)'
+          : '모서리 네모 클릭 → 꾸미기';
+      }
+      if (canvasEl) {
+        canvasEl.style.cursor = state.highlighterMode ? 'crosshair' : 'default';
+      }
+      document.querySelectorAll('.hl-color-btn').forEach(btn => {
+        const active = btn.dataset.hlColor === state.highlighterColor;
+        btn.style.borderColor = active ? 'var(--primary)' : 'rgba(0,0,0,0.15)';
+        btn.style.transform = active ? 'scale(1.18)' : 'scale(1)';
+      });
+      document.querySelectorAll('.hl-size-btn').forEach(btn => {
+        const active = btn.dataset.hlSize === state.highlighterSize;
+        btn.className = `hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+
+      // Corner interactive customization panel
+      const panel = document.getElementById('cornerEditorPanel');
+      if (panel) {
+        if (!state.selectedCorner) {
+          panel.classList.add('hidden');
+        } else {
+          panel.classList.remove('hidden');
+          const cfg = state.cornerStyles[state.selectedCorner];
+          document.getElementById('cornerEditorTitle').textContent = CORNER_LABELS[state.selectedCorner] || '사각형 꾸미기';
+          document.querySelectorAll('.c-theme-btn').forEach(btn => {
+            const active = btn.dataset.cTheme === cfg.theme;
+            btn.className = `c-theme-btn px-1.5 py-1 rounded-lg text-[11px] border cursor-pointer transition ${
+              active
+                ? 'border-2 border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] font-semibold'
+                : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+            }`;
+          });
+          document.querySelectorAll('.c-round-btn').forEach(btn => {
+            const active = btn.dataset.cRound === cfg.round;
+            btn.className = `c-round-btn px-2 py-0.5 rounded-md text-[11px] border cursor-pointer transition ${
+              active
+                ? 'border-2 border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] font-semibold'
+                : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--primary)]'
+            }`;
+          });
+          document.querySelectorAll('.c-ink-btn').forEach(btn => {
+            const active = btn.dataset.cInk === cfg.ink;
+            btn.style.borderColor = active ? 'var(--primary)' : 'rgba(0,0,0,0.2)';
+            btn.style.transform = active ? 'scale(1.22)' : 'scale(1)';
+          });
+          const blushEl = document.getElementById('checkCornerBlush');
+          if (blushEl) blushEl.checked = !!cfg.blush;
+        }
+      }
     }
 
     const SAMPLES = {
@@ -2577,12 +2907,188 @@
 
     document.querySelectorAll('.align-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.alignTheme = btn.dataset.align;
+        const theme = btn.dataset.align;
+        state.alignTheme = theme;
+        state.cornerStyles.AL.theme = theme;
+        state.cornerStyles.AL.blush = theme !== 'classic';
         state.cuteMode = true;
         updateButtons();
         renderDoodleQR();
       });
     });
+
+    // Highlighter toolbar bindings
+    document.getElementById('btnHighlighterMode').addEventListener('click', () => {
+      state.highlighterMode = !state.highlighterMode;
+      if (state.highlighterMode) state.selectedCorner = null;
+      updateButtons();
+      renderDoodleQR();
+    });
+    document.querySelectorAll('.hl-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.highlighterColor = btn.dataset.hlColor;
+        state.highlighterMode = true;
+        state.selectedCorner = null;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+    document.querySelectorAll('.hl-size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.highlighterSize = btn.dataset.hlSize;
+        state.highlighterMode = true;
+        updateButtons();
+      });
+    });
+    document.getElementById('btnHlUndo').addEventListener('click', () => {
+      if (state.highlighterStrokes.length > 0) {
+        state.highlighterStrokes.pop();
+        updateButtons();
+        renderDoodleQR();
+      }
+    });
+    document.getElementById('btnHlClear').addEventListener('click', () => {
+      state.highlighterStrokes = [];
+      updateButtons();
+      renderDoodleQR();
+    });
+
+    // Corner customization panel bindings
+    document.querySelectorAll('.c-theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state.selectedCorner) return;
+        const theme = btn.dataset.cTheme;
+        const cfg = state.cornerStyles[state.selectedCorner];
+        cfg.theme = theme;
+        if (theme !== 'classic') cfg.blush = true;
+        else cfg.blush = false;
+        if (state.selectedCorner === 'AL') state.alignTheme = theme;
+        state.cuteMode = true;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+    document.querySelectorAll('.c-round-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state.selectedCorner) return;
+        state.cornerStyles[state.selectedCorner].round = btn.dataset.cRound;
+        state.cuteMode = true;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+    document.querySelectorAll('.c-ink-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state.selectedCorner) return;
+        state.cornerStyles[state.selectedCorner].ink = btn.dataset.cInk;
+        state.cuteMode = true;
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+    document.getElementById('checkCornerBlush').addEventListener('change', (e) => {
+      if (!state.selectedCorner) return;
+      state.cornerStyles[state.selectedCorner].blush = e.target.checked;
+      state.cuteMode = true;
+      updateButtons();
+      renderDoodleQR();
+    });
+    document.getElementById('btnCornerApplyAll').addEventListener('click', () => {
+      if (!state.selectedCorner) return;
+      const src = state.cornerStyles[state.selectedCorner];
+      for (const id of ['TL', 'TR', 'BL', 'AL']) {
+        state.cornerStyles[id] = { ...src };
+      }
+      state.alignTheme = src.theme;
+      state.cuteMode = true;
+      updateButtons();
+      renderDoodleQR();
+    });
+    document.getElementById('btnCornerClose').addEventListener('click', () => {
+      state.selectedCorner = null;
+      updateButtons();
+      renderDoodleQR();
+    });
+
+    // Interactive Canvas Pointer Events (Highlighter painting + Click-to-customize 4 squares)
+    const qrCanvasEl = document.getElementById('qrCanvas');
+    let isDrawingHighlight = false;
+    let activeHighlightStroke = null;
+    let hlRenderPending = false;
+
+    const getNormPos = (e) => {
+      const rect = qrCanvasEl.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+      };
+    };
+    const hitTestCorner = (nx, ny) => {
+      const pad = 0.018;
+      return cornerHitBoxes.find(b =>
+        nx >= b.x - pad && nx <= b.x + b.w + pad &&
+        ny >= b.y - pad && ny <= b.y + b.h + pad
+      );
+    };
+
+    qrCanvasEl.addEventListener('pointerdown', (e) => {
+      const pos = getNormPos(e);
+      if (state.highlighterMode) {
+        isDrawingHighlight = true;
+        qrCanvasEl.setPointerCapture(e.pointerId);
+        activeHighlightStroke = {
+          color: state.highlighterColor,
+          size: state.highlighterSize,
+          pts: [pos]
+        };
+        state.highlighterStrokes.push(activeHighlightStroke);
+        updateButtons();
+        renderDoodleQR();
+        return;
+      }
+      const hit = hitTestCorner(pos.x, pos.y);
+      if (hit) {
+        state.selectedCorner = (state.selectedCorner === hit.id) ? null : hit.id;
+        updateButtons();
+        renderDoodleQR();
+      } else if (state.selectedCorner) {
+        state.selectedCorner = null;
+        updateButtons();
+        renderDoodleQR();
+      }
+    });
+
+    qrCanvasEl.addEventListener('pointermove', (e) => {
+      const pos = getNormPos(e);
+      if (isDrawingHighlight && activeHighlightStroke) {
+        const last = activeHighlightStroke.pts[activeHighlightStroke.pts.length - 1];
+        if (Math.hypot(pos.x - last.x, pos.y - last.y) >= 0.004) {
+          activeHighlightStroke.pts.push(pos);
+          if (!hlRenderPending) {
+            hlRenderPending = true;
+            requestAnimationFrame(() => {
+              hlRenderPending = false;
+              renderDoodleQR();
+            });
+          }
+        }
+        return;
+      }
+      if (!state.highlighterMode) {
+        const hit = hitTestCorner(pos.x, pos.y);
+        qrCanvasEl.style.cursor = hit ? 'pointer' : 'default';
+      }
+    });
+
+    const finishHighlightStroke = () => {
+      if (isDrawingHighlight) {
+        isDrawingHighlight = false;
+        activeHighlightStroke = null;
+        renderDoodleQR();
+      }
+    };
+    qrCanvasEl.addEventListener('pointerup', finishHighlightStroke);
+    qrCanvasEl.addEventListener('pointercancel', finishHighlightStroke);
 
     document.querySelectorAll('.ver-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2615,13 +3121,17 @@
 
     document.getElementById('btnDownload').addEventListener('click', () => {
       const prevGuide = state.showGuide;
-      if (prevGuide) { state.showGuide = false; renderDoodleQR(); }
+      isExportingPng = true;
+      state.showGuide = false;
+      renderDoodleQR();
       const canvas = document.getElementById('qrCanvas');
       const link = document.createElement('a');
       link.download = 'trovevox-doodle-qr.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
-      if (prevGuide) { state.showGuide = true; renderDoodleQR(); }
+      isExportingPng = false;
+      state.showGuide = prevGuide;
+      renderDoodleQR();
     });
 
     window.addEventListener('themechange', renderDoodleQR);
