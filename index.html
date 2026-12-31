@@ -1564,6 +1564,22 @@
       ctx.save();
       drawCornerOrnament(ctx, x, y, 5, cell, inkColor, cfg.theme, false);
 
+      // Cute stubby little feet protruding <= 0.35*cell below bottom-right square for animal themes (100% scan-safe!)
+      if (cfg.theme === 'cat' || cfg.theme === 'bear' || cfg.theme === 'bunny') {
+        const padColor = cfg.theme === 'bear' ? '#FFD6A5' : '#FFB6C6';
+        for (const fx of [x + cell * 1.45, x + cell * 3.55]) {
+          ctx.fillStyle = inkColor;
+          ctx.beginPath();
+          ctx.ellipse(fx, y + cell * 4.98, cell * 0.44, cell * 0.36, 0, 0, Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = padColor;
+          ctx.beginPath();
+          ctx.ellipse(fx, y + cell * 5.10, cell * 0.22, cell * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       const rMode = cfg.round || 'soft';
       const rads = rMode === 'sharp'
         ? [cell * 0.22, cell * 0.14, cell * 0.14]
