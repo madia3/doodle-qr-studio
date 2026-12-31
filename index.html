@@ -2110,20 +2110,10 @@
       }
       drawUserHighlighterStrokes(ctx, state.highlighterStrokes, w);
 
-      // Step 3: Draw warped cute Korean + English handwritten strokes
+      // Step 3a: Compute warped cute Korean + English handwritten strokes & textCovers (drawn on top after Step 4)
       // Use a stable reference width for warping & textCovers so changing textPenPct ONLY adjusts text thickness (never moves/alters characters!)
       const refTextPenW = cell * 0.27;
       const warpedStrokes = warpStrokesToQR(rawStrokes, bestQR, QUIET_ZONE, cell, refTextPenW);
-      ctx.save();
-      ctx.strokeStyle = style.ink;
-      ctx.fillStyle = style.ink;
-      ctx.lineWidth = textPenW;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      for (const pts of warpedStrokes) {
-        drawSmoothPolyline(ctx, pts);
-      }
-      ctx.restore();
 
       // Determine which centers are covered by text strokes using stable geometry (independent of textPenPct)
       const textCovers = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
@@ -2153,22 +2143,36 @@
       const used = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
       const doodleProb = state.doodlePct / 100;
 
-      const isAvailBlack = (r, c) =>
-        r >= 0 && r < qrSize && c >= 0 && c < qrSize &&
-        !bestQR.isProtected[r][c] && bestQR.mat[r][c] === 1 &&
-        !textCovers[r][c] && !used[r][c];
-
-      const isWhiteCell = (r, c) =>
-        r >= 0 && r < qrSize && c >= 0 && c < qrSize && bestQR.mat[r][c] === 0;
-
-      const markUsed = (r, c, offsets) => {
-        for (const [dr, dc] of offsets) used[r + dr][c + dc] = 1;
-      };
-
       const cellCenter = (r, c) => [
         (QUIET_ZONE + c + 0.5) * cell,
         (QUIET_ZONE + r + 0.5) * cell
       ];
+
+      const isInTextZone = (r, c, pad = 0) => {
+        const [px, py] = cellCenter(r, c);
+        return decorMeta.textZones.some(z =>
+          px >= z.x0 - pad && px <= z.x1 + pad &&
+          py >= z.y0 - pad && py <= z.y1 + pad
+        );
+      };
+
+      const isRawAvailBlack = (r, c) =>
+        r >= 0 && r < qrSize && c >= 0 && c < qrSize &&
+        !bestQR.isProtected[r][c] && bestQR.mat[r][c] === 1 &&
+        !textCovers[r][c] && !used[r][c];
+
+      // Strictly keep Step 4 characters outside textZones so letters & characters never overlap
+      const charTextPad = cell * 0.15;
+      const isAvailBlack = (r, c) =>
+        isRawAvailBlack(r, c) && !isInTextZone(r, c, charTextPad);
+
+      const isWhiteCell = (r, c) =>
+        r >= 0 && r < qrSize && c >= 0 && c < qrSize && bestQR.mat[r][c] === 0 &&
+        !isInTextZone(r, c, charTextPad);
+
+      const markUsed = (r, c, offsets) => {
+        for (const [dr, dc] of offsets) used[r + dr][c + dc] = 1;
+      };
 
       let inkIdx = Math.floor(rng() * 8);
       const pickColor = () => {
@@ -3062,6 +3066,18 @@
         }
       }
 
+      // Step 3b: Draw warped cute Korean + English handwritten strokes cleanly ON TOP of characters
+      ctx.save();
+      ctx.strokeStyle = style.ink;
+      ctx.fillStyle = style.ink;
+      ctx.lineWidth = textPenW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const pts of warpedStrokes) {
+        drawSmoothPolyline(ctx, pts);
+      }
+      ctx.restore();
+
       // Helper matching verifyRenderedCanvas's exact 5-point center sampling
       const sample5Lum = (imgData, r, c) => {
         const cx = (QUIET_ZONE + c + 0.5) * cell;
@@ -3116,7 +3132,7 @@
       const singleCells = [];
       for (let r = 0; r < qrSize; r++) {
         for (let c = 0; c < qrSize; c++) {
-          if (!isAvailBlack(r, c)) continue;
+          if (!isRawAvailBlack(r, c)) continue;
           const [cx, cy] = cellCenter(r, c);
           singleCells.push({ r, c, cx, cy, inText: inTextZone(cx, cy) });
         }
@@ -3132,7 +3148,7 @@
         }
         singleCount++;
         let kind = 'dot';
-        if (style.ornaments && rng() < doodleProb * 0.65) {
+        if (!inText && style.ornaments && rng() < doodleProb * 0.65) {
           const p = rng();
           if (p < 0.42) kind = 'asterisk';
           else if (p < 0.70) kind = 'heart';
