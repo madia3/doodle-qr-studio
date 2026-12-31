@@ -160,7 +160,7 @@
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">낙서 QR 스튜디오</h1>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
-          Gemini AI 하이브리드 · 주소만 넣으면 맞춤 한·영 문구 + 전용 손그림 캐릭터까지 자동 생성
+          주소와 문구만 넣으면 실제 카메라로 스캔되는 손그림 낙서 QR 코드를 바로 만들어 드려요
         </p>
       </div>
       <div class="flex items-center gap-2">
@@ -172,26 +172,6 @@
         </button>
       </div>
     </header>
-
-    <!-- Top Gemini API Key & AI Design Bar (placed at very top for mobile keyboard comfort) -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <label for="inputApiKey" class="text-xs font-bold">🔑 Gemini API 키 (AQ. 키 입력)</label>
-        <span id="keySavedBadge" class="text-[11px] text-[var(--muted-foreground)]">이 브라우저 세션에만 임시 보관</span>
-      </div>
-      <div class="flex gap-2">
-        <input
-          id="inputApiKey"
-          type="password"
-          autocomplete="off"
-          placeholder="AQ. 또는 AIza... API 키를 붙여넣으세요"
-          class="flex-1 min-w-0 px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-        />
-        <button id="btnTopAiGo" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
-          ✨ AI 생성
-        </button>
-      </div>
-    </div>
 
     <!-- Main Layout -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -235,26 +215,6 @@
       <!-- Controls -->
       <section class="lg:col-span-5 lg:order-1 space-y-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-          <!-- Gemini AI Auto-Design Panel -->
-          <div class="rounded-xl p-3 bg-[var(--secondary)] border border-[var(--border)] space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold flex items-center gap-1.5">✨ Gemini AI 자동 디자인</span>
-              <span id="aiStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">대기 중</span>
-            </div>
-            <input
-              id="inputAiPrompt"
-              type="text"
-              value="귀여운 보물창고 느낌, 한영 섞어서"
-              placeholder="원하는 분위기·키워드 (예: 감성 카페, 귀여운 보물창고)"
-              class="w-full px-3 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-            />
-            <button id="btnAiDesign" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-              ✨ AI로 문구 + 맞춤 캐릭터 자동 생성
-            </button>
-            <div id="aiIconChips" class="hidden flex flex-wrap gap-1.5 text-[11px]"></div>
-            <div id="aiNote" class="hidden text-[11px] text-[var(--warning)] leading-relaxed"></div>
-          </div>
-
           <!-- URL -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
@@ -2623,27 +2583,7 @@
     document.querySelectorAll('.ver-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.minVersion = Number(btn.dataset.ver);
-        const keyInput = document.getElementById("inputApiKey");
-    const savedKey = sessionStorage.getItem("doodle_qr_gemini_key");
-    if (savedKey && keyInput) {
-      keyInput.value = savedKey;
-      document.getElementById("keySavedBadge").textContent = "세션에 저장됨 ✓";
-    }
-    keyInput?.addEventListener("input", () => {
-      const v = keyInput.value.trim();
-      if (v) {
-        sessionStorage.setItem("doodle_qr_gemini_key", v);
-        document.getElementById("keySavedBadge").textContent = "세션에 저장됨 ✓";
-      } else {
-        sessionStorage.removeItem("doodle_qr_gemini_key");
-        document.getElementById("keySavedBadge").textContent = "이 브라우저 세션에만 임시 보관";
-      }
-    });
-    document.getElementById("btnTopAiGo")?.addEventListener("click", () => {
-      document.getElementById("btnAiDesign")?.click();
-    });
-
-    updateButtons();
+        updateButtons();
         renderDoodleQR();
       });
     });
@@ -2678,69 +2618,6 @@
       link.href = canvas.toDataURL('image/png');
       link.click();
       if (prevGuide) { state.showGuide = true; renderDoodleQR(); }
-    });
-
-    document.getElementById("btnAiDesign").addEventListener("click", async () => {
-      const btn = document.getElementById("btnAiDesign");
-      const badge = document.getElementById("aiStatusBadge");
-      const note = document.getElementById("aiNote");
-      const chips = document.getElementById("aiIconChips");
-      const prompt = document.getElementById("inputAiPrompt").value.trim();
-
-      btn.disabled = true;
-      btn.textContent = "✨ Gemini AI가 디자인 중...";
-      badge.textContent = "생성 중...";
-      note.classList.add("hidden");
-
-      try {
-        const userKey = (document.getElementById("inputApiKey")?.value || "").trim();
-        if (userKey) sessionStorage.setItem("doodle_qr_gemini_key", userKey);
-        const headers = { "Content-Type": "application/json" };
-        if (userKey) headers["x-user-gemini-key"] = userKey;
-        const resp = await fetch("/api/ai-design", {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ url: state.url, prompt })
-        });
-        const data = await resp.json();
-        if (data.lines && data.lines.length) {
-          state.text = data.lines.join("\n");
-          document.getElementById("inputText").value = state.text;
-        }
-        if (data.style) state.style = data.style;
-        state.customIcons = Array.isArray(data.customIcons) ? data.customIcons : [];
-        state.seed = Math.floor(Math.random() * 100000) + 1;
-
-        if (data.source === "gemini") {
-          badge.textContent = "Gemini 완료 · " + (data.themeName || "AI");
-          note.classList.add("hidden");
-        } else {
-          badge.textContent = "로컬 폴백 · " + (data.themeName || "기본");
-          if (data.aiError) {
-            note.textContent = "⚠️ " + data.aiError + " (유효한 Gemini API 키를 등록하면 실시간 AI 생성으로 전환됩니다)";
-            note.classList.remove("hidden");
-          }
-        }
-
-        if (state.customIcons.length > 0) {
-          chips.innerHTML = state.customIcons
-            .map(ic => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">🎨 ${ic.name || "아이콘"}</span>`)
-            .join("");
-          chips.classList.remove("hidden");
-        } else {
-          chips.classList.add("hidden");
-        }
-
-        updateButtons();
-        renderDoodleQR();
-      } catch (err) {
-        badge.textContent = "오류";
-        note.textContent = "⚠️ 서버 통신 오류: " + err.message;
-        note.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✨ AI로 문구 + 맞춤 캐릭터 자동 생성";
-      }
     });
 
     window.addEventListener('themechange', renderDoodleQR);
