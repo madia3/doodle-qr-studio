@@ -3208,6 +3208,23 @@
     document.getElementById('checkGuide').addEventListener('change', (e) => { state.showGuide = e.target.checked; renderDoodleQR(); });
     document.getElementById('btnShuffle').addEventListener('click', () => {
       state.seed = Math.floor(Math.random() * 100000) + 1;
+      const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+
+      // Keep errorTolerancePct untouched; gently shuffle visual sliders within tasteful ranges
+      state.textScalePct = randInt(18, 24) * 5; // 90% ~ 120% (step 5)
+      state.textPenPct = randInt(28, 46);       // 28% ~ 46%
+      state.doodlePenPct = randInt(18, 30);     // 18% ~ 30%
+      state.doodlePct = randInt(35, 85);        // 35% ~ 85%
+
+      document.getElementById('rangeTextScale').value = state.textScalePct;
+      document.getElementById('valTextScale').textContent = `${state.textScalePct}%`;
+      document.getElementById('rangeTextPen').value = state.textPenPct;
+      document.getElementById('valTextPen').textContent = `${state.textPenPct}%`;
+      document.getElementById('rangeDoodlePen').value = state.doodlePenPct;
+      document.getElementById('valDoodlePen').textContent = `${state.doodlePenPct}%`;
+      document.getElementById('rangeDoodle').value = state.doodlePct;
+      document.getElementById('valDoodle').textContent = `${state.doodlePct}%`;
+
       renderDoodleQR();
     });
 
