@@ -355,6 +355,14 @@
           <!-- Tuning Controls -->
           <div class="space-y-3 pt-2 border-t border-[var(--border)]">
             <div class="flex items-center justify-between gap-3">
+              <label for="rangeTextScale" class="text-xs text-[var(--muted-foreground)]">글자 크기</label>
+              <div class="flex items-center gap-2 flex-1 max-w-[190px]">
+                <input id="rangeTextScale" type="range" min="70" max="140" step="5" value="100" class="w-full" />
+                <span id="valTextScale" class="text-xs font-mono tabular-nums w-10 text-right">100%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
               <label for="rangeTextPen" class="text-xs text-[var(--muted-foreground)]">글자 펜 두께</label>
               <div class="flex items-center gap-2 flex-1 max-w-[190px]">
                 <input id="rangeTextPen" type="range" min="16" max="50" value="42" class="w-full" />
@@ -971,32 +979,55 @@
     }
 
     // Build subdivided world-space polylines for mixed Korean + English cute hand-lettering
-    function buildVectorStrokesForText(rawText, qr, quietZone, cell, rng, decorMeta) {
+    function buildVectorStrokesForText(rawText, qr, quietZone, cell, rng, decorMeta, textScale = 1) {
       const qrSize = qr.size;
       const isV3Plus = qr.version >= 3;
-      const manualCount = rawText.trim().split(/\r?\n/).filter(Boolean).length;
-      const use4Zones = isV3Plus && manualCount >= 3;
-      const texts = splitIntoZones(rawText, use4Zones ? 4 : 3);
+      const manualLines = rawText.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const manualCount = manualLines.length;
 
       // Clean geometry avoiding Finder Patterns AND Alignment Pattern (at size-7, size-7 for V2+)
       const hasAlign = qr.alignCenters.length > 0;
       const botRightX1 = hasAlign ? qrSize - 9.4 : qrSize - 0.6;
+      const safeMidY1 = hasAlign ? qrSize - 9.1 : qrSize - 7.6;
 
       let zones;
-      if (use4Zones) {
+      if (manualCount === 1) {
+        // Single short line: use the entire generous center band so short words render BIG!
         zones = [
-          { str: texts[0], x0: 8.1, x1: qrSize - 8.1, y0: 0.7, y1: 6.7 },
-          { str: texts[1], x0: 0.8, x1: qrSize - 0.8, y0: 8.1, y1: 13.7 },
-          { str: texts[2], x0: 0.8, x1: qrSize - 0.8, y0: 14.1, y1: 19.6 },
-          { str: texts[3], x0: 8.1, x1: botRightX1,   y0: qrSize - 7.3, y1: qrSize - 0.9 }
+          { str: manualLines[0], x0: 0.7, x1: qrSize - 0.7, y0: 7.7, y1: safeMidY1 }
         ];
+      } else if (manualCount === 2) {
+        if (isV3Plus) {
+          // Two lines on V3+: split the wide center band cleanly into 2 generous rows
+          const midSplit = 7.6 + (safeMidY1 - 7.6) * 0.5;
+          zones = [
+            { str: manualLines[0], x0: 0.7, x1: qrSize - 0.7, y0: 7.6, y1: midSplit - 0.2 },
+            { str: manualLines[1], x0: 0.7, x1: qrSize - 0.7, y0: midSplit + 0.2, y1: safeMidY1 }
+          ];
+        } else {
+          // V1/V2: top between finders + wide center band
+          zones = [
+            { str: manualLines[0], x0: 7.9, x1: qrSize - 7.9, y0: 0.7, y1: 6.7 },
+            { str: manualLines[1], x0: 0.7, x1: qrSize - 0.7, y0: 7.8, y1: safeMidY1 }
+          ];
+        }
       } else {
-        const midY1 = hasAlign ? qrSize - 9.3 : qrSize - 7.6;
-        zones = [
-          { str: texts[0], x0: 7.9, x1: qrSize - 7.9, y0: 0.7, y1: 6.6 },
-          { str: texts[1], x0: 0.7, x1: qrSize - 0.7, y0: 7.9, y1: midY1 },
-          { str: texts[2], x0: 7.9, x1: botRightX1,   y0: qrSize - 7.0, y1: qrSize - 0.8 }
-        ];
+        const use4Zones = isV3Plus && manualCount >= 3;
+        const texts = splitIntoZones(rawText, use4Zones ? 4 : 3);
+        if (use4Zones) {
+          zones = [
+            { str: texts[0], x0: 8.1, x1: qrSize - 8.1, y0: 0.7, y1: 6.7 },
+            { str: texts[1], x0: 0.8, x1: qrSize - 0.8, y0: 8.1, y1: 13.7 },
+            { str: texts[2], x0: 0.8, x1: qrSize - 0.8, y0: 14.1, y1: 19.6 },
+            { str: texts[3], x0: 8.1, x1: botRightX1,   y0: qrSize - 7.3, y1: qrSize - 0.9 }
+          ];
+        } else {
+          zones = [
+            { str: texts[0], x0: 7.9, x1: qrSize - 7.9, y0: 0.7, y1: 6.6 },
+            { str: texts[1], x0: 0.7, x1: qrSize - 0.7, y0: 7.9, y1: safeMidY1 },
+            { str: texts[2], x0: 7.9, x1: botRightX1,   y0: qrSize - 7.0, y1: qrSize - 0.8 }
+          ];
+        }
       }
 
       const charAdvance = (ch) => {
@@ -1016,12 +1047,14 @@
         const boxW = (z.x1 - z.x0) * cell;
         const boxH = (z.y1 - z.y0) * cell;
 
-        // Cute generous glyph sizing
-        let glyphH = Math.min(boxH * 0.82, (boxW * 0.94) / Math.max(1, totalUnits * 0.76));
+        // Generous auto-sizing: short lines expand to fill height; user textScale adjusts further
+        const heightFill = manualCount <= 2 ? 0.92 : 0.88;
+        let glyphH = Math.min(boxH * heightFill, (boxW * 0.95) / Math.max(1, totalUnits * 0.76)) * textScale;
+        glyphH = Math.min(glyphH, boxH * Math.max(1.0, Math.min(1.22, textScale * 0.96)));
         let unitW = glyphH * 0.78;
         const totalPxW = totalUnits * unitW;
-        if (totalPxW > boxW * 0.94) {
-          const scale = (boxW * 0.94) / totalPxW;
+        if (totalPxW > boxW * 0.96) {
+          const scale = (boxW * 0.96) / totalPxW;
           glyphH *= scale;
           unitW *= scale;
         }
@@ -1802,6 +1835,7 @@
       style: 'marker',
       cuteMode: true,
       alignTheme: 'cat',
+      textScalePct: 100,
       textPenPct: 42,
       doodlePenPct: 22,
       doodlePct: 46,
@@ -1860,7 +1894,7 @@
       // Step 1: Build vector strokes & pick best of 8 QR masks
       const baseRng = mulberry32(state.seed * 7919 + 3);
       const decorMeta = { hearts: [], highlights: [], textZones: [] };
-      const rawStrokes = buildVectorStrokesForText(state.text, candidates[0], QUIET_ZONE, cell, baseRng, decorMeta);
+      const rawStrokes = buildVectorStrokesForText(state.text, candidates[0], QUIET_ZONE, cell, baseRng, decorMeta, state.textScalePct / 100);
 
       let bestQR = candidates[0];
       let bestScore = -Infinity;
@@ -3122,6 +3156,11 @@
 
     document.getElementById('inputUrl').addEventListener('input', (e) => { state.url = e.target.value; renderDoodleQR(); });
     document.getElementById('inputText').addEventListener('input', (e) => { state.text = e.target.value; renderDoodleQR(); });
+    document.getElementById('rangeTextScale').addEventListener('input', (e) => {
+      state.textScalePct = Number(e.target.value);
+      document.getElementById('valTextScale').textContent = `${state.textScalePct}%`;
+      renderDoodleQR();
+    });
     document.getElementById('rangeTextPen').addEventListener('input', (e) => {
       state.textPenPct = Number(e.target.value);
       document.getElementById('valTextPen').textContent = `${state.textPenPct}%`;
