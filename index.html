@@ -1337,7 +1337,7 @@
     function drawCornerOrnament(ctx, x, y, spanCells, cell, inkColor, theme, isSafeTop) {
       if (!theme || theme === 'classic') return;
       const boxW = spanCells * cell;
-      const hScale = isSafeTop ? 1.45 : 1.0; // Quiet-zone top (TL/TR) can be taller; data-adjacent (BL/AL) stays <= 0.36*cell
+      const hScale = isSafeTop ? 1.85 : 1.0; // Top quiet zone (TL/TR, 2.5 cells) allows generous ornaments; BL/AL stay <= 0.36*cell
       const leftX = x + boxW * 0.23;
       const rightX = x + boxW * 0.77;
       const midX = x + boxW * 0.5;
@@ -1345,18 +1345,18 @@
       ctx.save();
       if (theme === 'cat') {
         const drawCatEar = (cx, dir) => {
-          const w = cell * (isSafeTop ? 0.72 : 0.58);
-          const h = cell * 0.44 * hScale;
+          const w = cell * (isSafeTop ? 0.98 : 0.58);
+          const h = cell * (isSafeTop ? 1.15 : 0.44);
           ctx.fillStyle = inkColor;
           ctx.beginPath();
-          ctx.moveTo(cx - w, y + cell * 0.22);
-          ctx.quadraticCurveTo(cx + dir * cell * 0.12, y - h, cx + w, y + cell * 0.22);
+          ctx.moveTo(cx - w, y + cell * 0.24);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.16, y - h, cx + w, y + cell * 0.24);
           ctx.closePath();
           ctx.fill();
           ctx.fillStyle = '#FFB6C6';
           ctx.beginPath();
-          ctx.moveTo(cx - w * 0.52, y + cell * 0.14);
-          ctx.quadraticCurveTo(cx + dir * cell * 0.06, y - h * 0.50, cx + w * 0.52, y + cell * 0.14);
+          ctx.moveTo(cx - w * 0.52, y + cell * 0.16);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.08, y - h * 0.55, cx + w * 0.52, y + cell * 0.16);
           ctx.closePath();
           ctx.fill();
         };
@@ -1364,16 +1364,16 @@
         drawCatEar(rightX, 1);
       } else if (theme === 'bear') {
         const drawBearEar = (cx) => {
-          const rx = cell * (isSafeTop ? 0.68 : 0.56);
-          const ry = cell * 0.40 * hScale;
+          const rx = cell * (isSafeTop ? 1.06 : 0.56);
+          const ry = cell * (isSafeTop ? 0.96 : 0.40);
           ctx.fillStyle = inkColor;
           ctx.beginPath();
-          ctx.ellipse(cx, y + cell * 0.06, rx, ry, 0, Math.PI, Math.PI * 2);
+          ctx.ellipse(cx, y + cell * 0.10, rx, ry, 0, Math.PI, Math.PI * 2);
           ctx.closePath();
           ctx.fill();
           ctx.fillStyle = '#FFD6A5';
           ctx.beginPath();
-          ctx.ellipse(cx, y + cell * 0.06, rx * 0.56, ry * 0.55, 0, Math.PI, Math.PI * 2);
+          ctx.ellipse(cx, y + cell * 0.10, rx * 0.56, ry * 0.56, 0, Math.PI, Math.PI * 2);
           ctx.closePath();
           ctx.fill();
         };
@@ -1382,79 +1382,94 @@
       } else if (theme === 'bunny') {
         const drawBunnyEar = (cx, dir) => {
           ctx.save();
-          ctx.translate(cx, y + cell * 0.04);
-          ctx.rotate(dir * 0.34);
-          const rx = cell * (isSafeTop ? 0.78 : 0.64);
-          const ry = cell * 0.24 * hScale;
-          ctx.fillStyle = inkColor;
-          ctx.beginPath();
-          ctx.ellipse(0, -ry * 0.58, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#FFCED9';
-          ctx.beginPath();
-          ctx.ellipse(0, -ry * 0.50, rx * 0.65, ry * 0.54, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.translate(cx, y + cell * 0.10);
+          if (isSafeTop) {
+            // Tall, upright, cute floppy-tilted bunny ears inside top quiet zone!
+            ctx.rotate(dir * 0.16);
+            const rx = cell * 0.56;
+            const ry = cell * 1.18;
+            ctx.fillStyle = inkColor;
+            ctx.beginPath();
+            ctx.ellipse(0, -ry * 0.72, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFCED9';
+            ctx.beginPath();
+            ctx.ellipse(0, -ry * 0.68, rx * 0.54, ry * 0.66, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.rotate(dir * 0.34);
+            const rx = cell * 0.64;
+            const ry = cell * 0.24;
+            ctx.fillStyle = inkColor;
+            ctx.beginPath();
+            ctx.ellipse(0, -ry * 0.58, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFCED9';
+            ctx.beginPath();
+            ctx.ellipse(0, -ry * 0.50, rx * 0.65, ry * 0.54, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         };
-        drawBunnyEar(x + boxW * 0.29, -1);
-        drawBunnyEar(x + boxW * 0.71, 1);
+        drawBunnyEar(x + boxW * (isSafeTop ? 0.31 : 0.29), -1);
+        drawBunnyEar(x + boxW * (isSafeTop ? 0.69 : 0.71), 1);
       } else if (theme === 'ribbon') {
-        const ry = y - cell * 0.08 * hScale;
-        const rw = cell * (isSafeTop ? 0.64 : 0.48);
-        const rh = cell * 0.24 * hScale;
+        const ry = y - cell * (isSafeTop ? 0.22 : 0.08);
+        const rw = cell * (isSafeTop ? 0.92 : 0.48);
+        const rh = cell * (isSafeTop ? 0.46 : 0.24);
         ctx.fillStyle = '#FF7B9C';
         ctx.beginPath();
-        ctx.ellipse(midX - rw * 1.05, ry, rw, rh, -0.22, 0, Math.PI * 2);
-        ctx.ellipse(midX + rw * 1.05, ry, rw, rh, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX - rw * 1.02, ry, rw, rh, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX + rw * 1.02, ry, rw, rh, 0.22, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FFCED9';
         ctx.beginPath();
-        ctx.ellipse(midX - rw * 1.05, ry, rw * 0.5, rh * 0.46, -0.22, 0, Math.PI * 2);
-        ctx.ellipse(midX + rw * 1.05, ry, rw * 0.5, rh * 0.46, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX - rw * 1.02, ry, rw * 0.5, rh * 0.46, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(midX + rw * 1.02, ry, rw * 0.5, rh * 0.46, 0.22, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FF6280';
         ctx.beginPath();
-        ctx.arc(midX, ry, cell * (isSafeTop ? 0.24 : 0.20), 0, Math.PI * 2);
+        ctx.arc(midX, ry, cell * (isSafeTop ? 0.34 : 0.20), 0, Math.PI * 2);
         ctx.fill();
       } else if (theme === 'sprout') {
-        const sy = y + cell * 0.02;
-        const stemH = cell * 0.20 * hScale;
+        const sy = y + cell * 0.04;
+        const stemH = cell * (isSafeTop ? 0.52 : 0.20);
         ctx.strokeStyle = '#5BB89E';
-        ctx.lineWidth = Math.max(2, cell * 0.14);
+        ctx.lineWidth = Math.max(2, cell * (isSafeTop ? 0.20 : 0.14));
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(midX, sy);
         ctx.lineTo(midX, sy - stemH);
         ctx.stroke();
-        const lw = cell * (isSafeTop ? 0.52 : 0.40);
-        const lh = cell * 0.18 * hScale;
+        const lw = cell * (isSafeTop ? 0.82 : 0.40);
+        const lh = cell * (isSafeTop ? 0.36 : 0.18);
         ctx.fillStyle = '#76CDB9';
         ctx.beginPath();
-        ctx.ellipse(midX - lw, sy - stemH * 0.9, lw, lh, -0.30, 0, Math.PI * 2);
-        ctx.ellipse(midX + lw, sy - stemH * 0.9, lw, lh, 0.30, 0, Math.PI * 2);
+        ctx.ellipse(midX - lw, sy - stemH * 0.92, lw, lh, -0.32, 0, Math.PI * 2);
+        ctx.ellipse(midX + lw, sy - stemH * 0.92, lw, lh, 0.32, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#B8F0DF';
         ctx.beginPath();
-        ctx.ellipse(midX - lw, sy - stemH * 0.95, lw * 0.5, lh * 0.45, -0.30, 0, Math.PI * 2);
-        ctx.ellipse(midX + lw, sy - stemH * 0.95, lw * 0.5, lh * 0.45, 0.30, 0, Math.PI * 2);
+        ctx.ellipse(midX - lw, sy - stemH * 0.96, lw * 0.5, lh * 0.45, -0.32, 0, Math.PI * 2);
+        ctx.ellipse(midX + lw, sy - stemH * 0.96, lw * 0.5, lh * 0.45, 0.32, 0, Math.PI * 2);
         ctx.fill();
       } else if (theme === 'crown') {
-        const cw = cell * (isSafeTop ? 0.95 : 0.78);
-        const ch = cell * 0.34 * hScale;
+        const cw = cell * (isSafeTop ? 1.35 : 0.78);
+        const ch = cell * (isSafeTop ? 0.88 : 0.34);
         ctx.fillStyle = '#FFBA52';
         ctx.beginPath();
-        ctx.moveTo(midX - cw, y + cell * 0.06);
+        ctx.moveTo(midX - cw, y + cell * 0.08);
         ctx.lineTo(midX - cw * 0.85, y - ch);
         ctx.lineTo(midX - cw * 0.35, y - ch * 0.35);
-        ctx.lineTo(midX, y - ch * 1.05);
+        ctx.lineTo(midX, y - ch * 1.12);
         ctx.lineTo(midX + cw * 0.35, y - ch * 0.35);
         ctx.lineTo(midX + cw * 0.85, y - ch);
-        ctx.lineTo(midX + cw, y + cell * 0.06);
+        ctx.lineTo(midX + cw, y + cell * 0.08);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#FF6280';
         ctx.beginPath();
-        ctx.arc(midX, y - ch * 0.25, cell * 0.11, 0, Math.PI * 2);
+        ctx.arc(midX, y - ch * 0.28, cell * (isSafeTop ? 0.18 : 0.11), 0, Math.PI * 2);
         ctx.fill();
       } else if (theme === 'star') {
         const draw4Star = (sx, sy, rad, color) => {
@@ -1469,11 +1484,11 @@
           ctx.closePath();
           ctx.fill();
         };
-        const rBig = cell * 0.26 * hScale;
-        const rSmall = cell * 0.16 * hScale;
-        draw4Star(midX, y - rBig * 0.55, rBig, '#FFBA52');
-        draw4Star(midX - cell * 0.65, y - rSmall * 0.6, rSmall, '#FF6280');
-        draw4Star(midX + cell * 0.65, y - rSmall * 0.6, rSmall, '#76CDB9');
+        const rBig = cell * (isSafeTop ? 0.56 : 0.26);
+        const rSmall = cell * (isSafeTop ? 0.34 : 0.16);
+        draw4Star(midX, y - rBig * 0.65, rBig, '#FFBA52');
+        draw4Star(midX - cell * (isSafeTop ? 1.15 : 0.65), y - rSmall * 0.7, rSmall, '#FF6280');
+        draw4Star(midX + cell * (isSafeTop ? 1.15 : 0.65), y - rSmall * 0.7, rSmall, '#76CDB9');
       }
       ctx.restore();
     }
