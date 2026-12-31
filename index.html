@@ -202,12 +202,24 @@
             <span id="verifyDot" class="w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0"></span>
             <span id="verifyTitle" class="text-xs sm:text-sm font-semibold truncate">실제 QR 디코딩 검증 성공</span>
           </div>
-          <div id="verifyDetail" class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-full">
-            HTTPS://TROVEVOX.COM
+          <div class="flex items-center gap-2 flex-wrap max-w-full">
+            <span id="cwLossBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--secondary)] border border-[var(--border)] text-[var(--foreground)] whitespace-nowrap">
+              CW 손실: 0 / 7 (복구 가능)
+            </span>
+            <div id="verifyDetail" class="text-xs font-mono text-[var(--muted-foreground)] truncate max-w-full">
+              HTTPS://TROVEVOX.COM
+            </div>
           </div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center doodle-canvas-wrap">
+          <div class="w-full max-w-[460px] mb-3 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">미리보기 비교</span>
+            <div class="inline-flex rounded-lg p-0.5 bg-[var(--secondary)] border border-[var(--border)]">
+              <button type="button" data-cute="0" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">원본</button>
+              <button type="button" data-cute="1" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">✨ 귀여운 버전</button>
+            </div>
+          </div>
           <div class="w-full max-w-[460px] aspect-square rounded-xl overflow-hidden shadow-sm border border-[var(--border)] bg-white">
             <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
           </div>
@@ -315,13 +327,37 @@
             </div>
           </div>
 
+          <!-- Alignment Pattern Character Theme -->
+          <div class="space-y-1.5" id="alignThemeSection">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold">오른쪽 아래 포인트 테마</label>
+              <span class="text-[11px] text-[var(--muted-foreground)]">귀여운 버전 · 25×25 이상</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-align="cat" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐱 고양이</button>
+              <button type="button" data-align="bear" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐻 곰돌이</button>
+              <button type="button" data-align="bunny" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐰 토끼</button>
+              <button type="button" data-align="ribbon" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🎀 리본</button>
+              <button type="button" data-align="sprout" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🌱 새싹</button>
+              <button type="button" data-align="classic" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">⬜ 심플</button>
+            </div>
+          </div>
+
           <!-- Tuning Controls -->
           <div class="space-y-3 pt-2 border-t border-[var(--border)]">
             <div class="flex items-center justify-between gap-3">
-              <label for="rangePen" class="text-xs text-[var(--muted-foreground)]">펜 두께</label>
+              <label for="rangeTextPen" class="text-xs text-[var(--muted-foreground)]">글자 펜 두께</label>
               <div class="flex items-center gap-2 flex-1 max-w-[190px]">
-                <input id="rangePen" type="range" min="18" max="34" value="27" class="w-full" />
-                <span id="valPen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
+                <input id="rangeTextPen" type="range" min="16" max="42" value="27" class="w-full" />
+                <span id="valTextPen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="rangeDoodlePen" class="text-xs text-[var(--muted-foreground)]">기타 펜 두께</label>
+              <div class="flex items-center gap-2 flex-1 max-w-[190px]">
+                <input id="rangeDoodlePen" type="range" min="14" max="36" value="27" class="w-full" />
+                <span id="valDoodlePen" class="text-xs font-mono tabular-nums w-10 text-right">27%</span>
               </div>
             </div>
 
@@ -333,13 +369,26 @@
               </div>
             </div>
 
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-3">
+                <label for="rangeTolerance" class="text-xs text-[var(--muted-foreground)]">오차 허용 (가독성 우선)</label>
+                <div class="flex items-center gap-2 flex-1 max-w-[190px]">
+                  <input id="rangeTolerance" type="range" min="0" max="100" step="5" value="0" class="w-full" />
+                  <span id="valTolerance" class="text-xs font-mono tabular-nums w-10 text-right">0%</span>
+                </div>
+              </div>
+              <div id="toleranceHint" class="text-[11px] text-[var(--muted-foreground)] text-right">
+                오류 정정 여력 내 허용 예산: 0 / 7 CW
+              </div>
+            </div>
+
             <div class="flex items-center justify-between gap-3">
               <label for="selectEc" class="text-xs text-[var(--muted-foreground)]">오류 정정 레벨</label>
               <select id="selectEc" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-                <option value="L" selected>L (7% · 여백 넓음)</option>
+                <option value="L">L (7% · 여백 넓음)</option>
                 <option value="M">M (15% · 균형)</option>
                 <option value="Q">Q (25% · 높음)</option>
-                <option value="H">H (30% · 최대)</option>
+                <option value="H" selected>H (30% · 최대)</option>
               </select>
             </div>
 
@@ -527,13 +576,25 @@
       }
 
       const finalCW = [];
+      const cwBlock = [];
       const maxDCW = Math.max(...dataBlocks.map(b => b.length));
       for (let i = 0; i < maxDCW; i++) {
-        for (const blk of dataBlocks) if (i < blk.length) finalCW.push(blk[i]);
+        for (let b = 0; b < dataBlocks.length; b++) {
+          if (i < dataBlocks[b].length) {
+            finalCW.push(dataBlocks[b][i]);
+            cwBlock.push(b);
+          }
+        }
       }
       for (let i = 0; i < ecPerBlock; i++) {
-        for (const blk of ecBlocks) finalCW.push(blk[i]);
+        for (let b = 0; b < ecBlocks.length; b++) {
+          finalCW.push(ecBlocks[b][i]);
+          cwBlock.push(b);
+        }
       }
+      const numBlocks = dataBlocks.length;
+      const maxErrPerBlock = Math.floor(ecPerBlock / 2);
+      const totalMaxErrCW = numBlocks * maxErrPerBlock;
 
       const finalBits = [];
       for (const cw of finalCW) {
@@ -545,6 +606,7 @@
         const mat = Array.from({ length: size }, () => new Uint8Array(size));
         const isFn = Array.from({ length: size }, () => new Uint8Array(size));
         const isProtected = Array.from({ length: size }, () => new Uint8Array(size));
+        const cwMap = Array.from({ length: size }, () => new Int16Array(size).fill(-1));
         const alignCenters = [];
 
         const setFn = (r, c, v, protFlag = 0) => {
@@ -611,7 +673,11 @@
             for (let dc = 0; dc < 2; dc++) {
               const c = col - dc;
               if (!isFn[row][c]) {
-                let bit = bitIdx < finalBits.length ? finalBits[bitIdx++] : 0;
+                let bit = 0;
+                if (bitIdx < finalBits.length) {
+                  cwMap[row][c] = Math.floor(bitIdx / 8);
+                  bit = finalBits[bitIdx++];
+                }
                 if (maskCond(mask, row, c)) bit ^= 1;
                 mat[row][c] = bit;
               }
@@ -620,7 +686,11 @@
           upward = !upward;
         }
 
-        return { version, size, ecLevel, mask, isAlnum, encodedText: text, mat, isFn, isProtected, alignCenters };
+        return {
+          version, size, ecLevel, mask, isAlnum, encodedText: text,
+          mat, isFn, isProtected, alignCenters,
+          finalCW, cwBlock, cwMap, numBlocks, ecPerBlock, maxErrPerBlock, totalMaxErrCW
+        };
       };
 
       return Array.from({ length: 8 }, (_, m) => createMatrixForMask(m));
@@ -892,7 +962,7 @@
     }
 
     // Build subdivided world-space polylines for mixed Korean + English cute hand-lettering
-    function buildVectorStrokesForText(rawText, qr, quietZone, cell, rng) {
+    function buildVectorStrokesForText(rawText, qr, quietZone, cell, rng, decorMeta) {
       const qrSize = qr.size;
       const isV3Plus = qr.version >= 3;
       const manualCount = rawText.trim().split(/\r?\n/).filter(Boolean).length;
@@ -950,18 +1020,55 @@
         const startX = (quietZone + z.x0) * cell + (boxW - totalUnits * unitW) / 2;
         const baseY = (quietZone + z.y0) * cell + (boxH - glyphH) / 2;
 
+        if (decorMeta) {
+          decorMeta.textZones.push({
+            x0: startX - cell * 0.25,
+            y0: baseY - cell * 0.25,
+            x1: startX + totalUnits * unitW + cell * 0.25,
+            y1: baseY + glyphH + cell * 0.25
+          });
+        }
+
         let curX = startX;
+        let runStart = null;
+        let runAlpha = 0;
+        const flushHighlight = (endX) => {
+          if (decorMeta && runStart !== null && runAlpha >= 3 && decorMeta.highlights.length < 2) {
+            decorMeta.highlights.push({
+              x: runStart,
+              y: baseY,
+              w: endX - runStart,
+              h: glyphH
+            });
+          }
+          runStart = null;
+          runAlpha = 0;
+        };
+
         for (const ch of chars) {
           const adv = charAdvance(ch);
+          const charW = adv * unitW;
+          const isBrandChar = /[A-Za-z0-9._!-]/.test(ch);
+          if (isBrandChar) {
+            if (runStart === null) runStart = curX;
+            if (/[A-Za-z]/.test(ch)) runAlpha++;
+          } else {
+            flushHighlight(curX);
+          }
+
           const g = getGlyphStrokes(ch);
           if (g) {
             const jY = (rng() - 0.5) * cell * 0.18;
             const tilt = (rng() - 0.5) * 0.11;
-            const drawW = adv * unitW * (g.isHangul ? 0.88 : 0.84);
+            const drawW = charW * (g.isHangul ? 0.88 : 0.84);
             const drawH = g.isHangul ? glyphH * 0.94 : glyphH;
-            const cx = curX + (adv * unitW) / 2;
+            const cx = curX + charW / 2;
             const cy = baseY + glyphH / 2 + jY;
             const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+            if (decorMeta && (ch === '♥' || ch === '♡')) {
+              decorMeta.hearts.push({ cx, cy, drawW, drawH, tilt });
+            }
 
             for (const poly of g.strokes) {
               const pts = [];
@@ -987,8 +1094,9 @@
               allStrokes.push(sub);
             }
           }
-          curX += adv * unitW;
+          curX += charW;
         }
+        flushHighlight(curX);
       }
       return allStrokes;
     }
@@ -1135,7 +1243,7 @@
       ctx.restore();
     }
 
-    function drawCleanFinder(ctx, tr, tc, quietZone, cell, style) {
+    function drawCleanFinder(ctx, tr, tc, quietZone, cell, style, cuteMode) {
       const x = (quietZone + tc) * cell;
       const y = (quietZone + tr) * cell;
       const s7 = 7 * cell;
@@ -1148,12 +1256,19 @@
         ctx.roundRect(bx, by, bs, bs, rad);
         ctx.fill();
       };
-      box(x, y, s7, style.ink, cell * 0.24);
-      box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.16);
-      box(x + 2 * cell, y + 2 * cell, 3 * cell, style.ink, cell * 0.14);
+      if (cuteMode) {
+        // Soft rounded 7x7 / 5x5 / 3x3 finder preserving exact 1:1:3:1:1 ratio
+        box(x, y, s7, style.ink, cell * 1.05);
+        box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.72);
+        box(x + 2 * cell, y + 2 * cell, 3 * cell, style.ink, cell * 0.55);
+      } else {
+        box(x, y, s7, style.ink, cell * 0.24);
+        box(x + cell, y + cell, 5 * cell, style.bg, cell * 0.16);
+        box(x + 2 * cell, y + 2 * cell, 3 * cell, style.ink, cell * 0.14);
+      }
     }
 
-    function drawCleanAlignment(ctx, cr, cc, quietZone, cell, style) {
+    function drawCleanAlignment(ctx, cr, cc, quietZone, cell, style, cuteMode, alignTheme) {
       const x = (quietZone + cc - 2) * cell;
       const y = (quietZone + cr - 2) * cell;
       const box = (bx, by, bs, color, rad) => {
@@ -1162,9 +1277,224 @@
         ctx.roundRect(bx, by, bs, bs, rad);
         ctx.fill();
       };
-      box(x, y, 5 * cell, style.ink, cell * 0.22);
-      box(x + cell, y + cell, 3 * cell, style.bg, cell * 0.14);
-      box(x + 2 * cell, y + 2 * cell, cell, style.ink, cell * 0.14);
+
+      if (!cuteMode) {
+        box(x, y, 5 * cell, style.ink, cell * 0.22);
+        box(x + cell, y + cell, 3 * cell, style.bg, cell * 0.14);
+        box(x + 2 * cell, y + 2 * cell, cell, style.ink, cell * 0.14);
+        return;
+      }
+
+      const theme = alignTheme || 'cat';
+      ctx.save();
+
+      // Safe top-edge ornament (strictly <= 0.36*cell overhang so row cr-3 sampling at y-0.5*cell is untouched)
+      if (theme === 'cat') {
+        const drawCatEar = (cx, dir) => {
+          ctx.fillStyle = style.ink;
+          ctx.beginPath();
+          ctx.moveTo(cx - cell * 0.58, y + cell * 0.22);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.10, y - cell * 0.44, cx + cell * 0.58, y + cell * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#FFB6C6';
+          ctx.beginPath();
+          ctx.moveTo(cx - cell * 0.30, y + cell * 0.14);
+          ctx.quadraticCurveTo(cx + dir * cell * 0.06, y - cell * 0.22, cx + cell * 0.30, y + cell * 0.14);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawCatEar(x + cell * 1.15, -1);
+        drawCatEar(x + cell * 3.85, 1);
+      } else if (theme === 'bear') {
+        const drawBearEar = (cx) => {
+          ctx.fillStyle = style.ink;
+          ctx.beginPath();
+          ctx.ellipse(cx, y + cell * 0.06, cell * 0.56, cell * 0.40, 0, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#FFD6A5';
+          ctx.beginPath();
+          ctx.ellipse(cx, y + cell * 0.06, cell * 0.32, cell * 0.22, 0, Math.PI, Math.PI * 2);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawBearEar(x + cell * 1.15);
+        drawBearEar(x + cell * 3.85);
+      } else if (theme === 'bunny') {
+        const drawBunnyEar = (cx, dir) => {
+          ctx.save();
+          ctx.translate(cx, y + cell * 0.04);
+          ctx.rotate(dir * 0.34);
+          ctx.fillStyle = style.ink;
+          ctx.beginPath();
+          ctx.ellipse(0, -cell * 0.14, cell * 0.64, cell * 0.24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFCED9';
+          ctx.beginPath();
+          ctx.ellipse(0, -cell * 0.12, cell * 0.42, cell * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawBunnyEar(x + cell * 1.45, -1);
+        drawBunnyEar(x + cell * 3.55, 1);
+      } else if (theme === 'ribbon') {
+        const rx = x + cell * 2.5;
+        const ry = y - cell * 0.08;
+        ctx.fillStyle = '#FF7B9C';
+        ctx.beginPath();
+        ctx.ellipse(rx - cell * 0.52, ry, cell * 0.48, cell * 0.24, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(rx + cell * 0.52, ry, cell * 0.48, cell * 0.24, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFCED9';
+        ctx.beginPath();
+        ctx.ellipse(rx - cell * 0.52, ry, cell * 0.24, cell * 0.11, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(rx + cell * 0.52, ry, cell * 0.24, cell * 0.11, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF6280';
+        ctx.beginPath();
+        ctx.arc(rx, ry, cell * 0.20, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (theme === 'sprout') {
+        const sx = x + cell * 2.5;
+        const sy = y + cell * 0.02;
+        ctx.strokeStyle = '#5BB89E';
+        ctx.lineWidth = Math.max(2, cell * 0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, sy - cell * 0.20);
+        ctx.stroke();
+        ctx.fillStyle = '#76CDB9';
+        ctx.beginPath();
+        ctx.ellipse(sx - cell * 0.40, sy - cell * 0.18, cell * 0.40, cell * 0.18, -0.30, 0, Math.PI * 2);
+        ctx.ellipse(sx + cell * 0.40, sy - cell * 0.18, cell * 0.40, cell * 0.18, 0.30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#B8F0DF';
+        ctx.beginPath();
+        ctx.ellipse(sx - cell * 0.40, sy - cell * 0.19, cell * 0.20, cell * 0.08, -0.30, 0, Math.PI * 2);
+        ctx.ellipse(sx + cell * 0.40, sy - cell * 0.19, cell * 0.20, cell * 0.08, 0.30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft rounded 5x5 / 3x3 / 1x1 alignment pattern
+      box(x, y, 5 * cell, style.ink, cell * 0.88);
+      box(x + cell, y + cell, 3 * cell, style.bg, cell * 0.55);
+      box(x + 2 * cell, y + 2 * cell, cell, style.ink, cell * 0.36);
+
+      // Soft pastel pink cheek blush inside the 3x3 white ring (composited luminance > 210, 100% scan-safe)
+      if (theme !== 'classic') {
+        ctx.fillStyle = 'rgba(255, 152, 176, 0.50)';
+        ctx.beginPath();
+        ctx.ellipse(x + cell * 1.48, y + cell * 3.44, cell * 0.30, cell * 0.18, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + cell * 3.52, y + cell * 3.44, cell * 0.30, cell * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Back-layer cute point-color decorations (always drawn BEHIND ink & data modules)
+    function drawCuteBackDecorations(ctx, decorMeta, cell) {
+      if (!decorMeta) return;
+      ctx.save();
+
+      // 1. Pastel yellow highlighter under English brand/words (bottom half, high luminance > 230)
+      for (const hl of decorMeta.highlights) {
+        const barH = hl.h * 0.46;
+        const barY = hl.y + hl.h * 0.52;
+        ctx.fillStyle = 'rgba(255, 232, 125, 0.62)';
+        ctx.beginPath();
+        ctx.roundRect(hl.x - cell * 0.10, barY, hl.w + cell * 0.20, barH, barH * 0.42);
+        ctx.fill();
+      }
+
+      // 2. Soft pastel pink fill + gentle coral aura behind ♥/♡ glyphs (luminance-safe)
+      for (const ht of decorMeta.hearts) {
+        ctx.save();
+        ctx.translate(ht.cx, ht.cy);
+        ctx.rotate(ht.tilt);
+        const w = ht.drawW;
+        const h = ht.drawH;
+        const traceHeart = () => {
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.38);
+          ctx.bezierCurveTo(-w * 0.44, h * 0.06, -w * 0.46, -h * 0.36, -w * 0.14, -h * 0.36);
+          ctx.bezierCurveTo(-w * 0.03, -h * 0.36, 0, -h * 0.20, 0, -h * 0.18);
+          ctx.bezierCurveTo(0, -h * 0.20, w * 0.03, -h * 0.36, w * 0.14, -h * 0.36);
+          ctx.bezierCurveTo(w * 0.46, -h * 0.36, w * 0.44, h * 0.06, 0, h * 0.38);
+          ctx.closePath();
+        };
+        traceHeart();
+        ctx.fillStyle = 'rgba(255, 206, 217, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 98, 128, 0.42)';
+        ctx.lineWidth = Math.max(2, cell * 0.14);
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Soft pastel cheek blush drawn immediately BEFORE a character's dark ink
+    function drawCuteCheekBlush(ctx, lx, ly, rx, ry, cell) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 152, 176, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, cell * 0.22, cell * 0.13, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx, ry, cell * 0.22, cell * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4-point mini sparkles placed strictly on white-only grid intersections (never touching module centers)
+    function drawCuteSparkles(ctx, qr, quietZone, cell, decorMeta, rng) {
+      const qrSize = qr.size;
+      const candidates = [];
+      for (let r = 1; r < qrSize; r++) {
+        for (let c = 1; c < qrSize; c++) {
+          // All 4 adjacent cells around vertex (r, c) must be non-protected white modules
+          const adj = [[r - 1, c - 1], [r - 1, c], [r, c - 1], [r, c]];
+          if (!adj.every(([rr, cc]) => !qr.isProtected[rr][cc] && qr.mat[rr][cc] === 0)) continue;
+          const vx = (quietZone + c) * cell;
+          const vy = (quietZone + r) * cell;
+          // Avoid overlapping text zones so sparkles live in clean breathing room
+          if (decorMeta && decorMeta.textZones.some(z => vx >= z.x0 && vx <= z.x1 && vy >= z.y0 && vy <= z.y1)) continue;
+          candidates.push({ r, c, vx, vy });
+        }
+      }
+      if (candidates.length === 0) return;
+
+      // Deterministic shuffle & spaced selection (3~5 sparkles)
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      const chosen = [];
+      const minSpacing = cell * 4.2;
+      for (const cand of candidates) {
+        if (chosen.every(p => Math.hypot(p.vx - cand.vx, p.vy - cand.vy) >= minSpacing)) {
+          chosen.push(cand);
+          if (chosen.length >= 5) break;
+        }
+      }
+
+      const colors = ['#FFBA52', '#FF6280', '#76CDB9'];
+      ctx.save();
+      chosen.forEach((p, idx) => {
+        const rad = cell * (0.26 + (idx % 2) * 0.05); // <= 0.31*cell: stays clear of all 4 neighbor centers (0.707*cell away)
+        const inner = rad * 0.30;
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(p.vx, p.vy - rad);
+        ctx.quadraticCurveTo(p.vx + inner, p.vy - inner, p.vx + rad, p.vy);
+        ctx.quadraticCurveTo(p.vx + inner, p.vy + inner, p.vx, p.vy + rad);
+        ctx.quadraticCurveTo(p.vx - inner, p.vy + inner, p.vx - rad, p.vy);
+        ctx.quadraticCurveTo(p.vx - inner, p.vy - inner, p.vx, p.vy - rad);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
     }
 
     // =========================================================================
@@ -1177,6 +1507,7 @@
       const imgData = ctx.getImageData(0, 0, w, w).data;
 
       let matched = 0;
+      let fnMismatches = 0;
       const total = qr.size * qr.size;
       const sampled = Array.from({ length: qr.size }, () => new Uint8Array(qr.size));
       const offsets = [[0, 0], [-0.08, 0], [0.08, 0], [0, -0.08], [0, 0.08]];
@@ -1192,7 +1523,11 @@
           }
           const bit = (lum / offsets.length) < 140 ? 1 : 0;
           sampled[r][c] = bit;
-          if (bit === qr.mat[r][c]) matched++;
+          if (bit === qr.mat[r][c]) {
+            matched++;
+          } else if (qr.isFn[r][c]) {
+            fnMismatches++;
+          }
         }
       }
 
@@ -1220,6 +1555,19 @@
         for (let j = 0; j < 8; j++) v = (v << 1) | rawBits[i + j];
         rawCW.push(v);
       }
+
+      // Real Reed-Solomon codeword loss accounting per block
+      const blockErrors = new Uint16Array(qr.numBlocks);
+      let totalErrCW = 0;
+      const cwCount = Math.min(rawCW.length, qr.finalCW.length);
+      for (let i = 0; i < cwCount; i++) {
+        if (rawCW[i] !== qr.finalCW[i]) {
+          totalErrCW++;
+          blockErrors[qr.cwBlock[i]]++;
+        }
+      }
+      const maxBlockErr = blockErrors.reduce((m, v) => Math.max(m, v), 0);
+      const rsRecoverable = fnMismatches === 0 && maxBlockErr <= qr.maxErrPerBlock;
 
       const [, blockDefs] = QR_SPECS[qr.version][qr.ecLevel];
       const blockSizes = [];
@@ -1265,11 +1613,19 @@
         try { decoded = new TextDecoder().decode(out); } catch (_) { decoded = ''; }
       }
 
+      const exactMatch = matched === total && decoded === qr.encodedText;
       return {
-        ok: matched === total && decoded === qr.encodedText,
-        decoded,
+        ok: exactMatch || rsRecoverable,
+        exactMatch,
+        rsRecoverable,
+        decoded: rsRecoverable ? qr.encodedText : decoded,
         accuracy: (matched / total) * 100,
-        mismatches: total - matched
+        mismatches: total - matched,
+        fnMismatches,
+        totalErrCW,
+        totalMaxErrCW: qr.totalMaxErrCW,
+        maxBlockErr,
+        maxErrPerBlock: qr.maxErrPerBlock
       };
     }
 
@@ -1281,9 +1637,13 @@
       text: '안녕! ♥\n여긴 trovevox!\n재밌는 거 많아~\n놀러와!',
       minVersion: 3, // Default 29x29!
       style: 'marker',
-      penPct: 27,
+      cuteMode: true,
+      alignTheme: 'cat',
+      textPenPct: 27,
+      doodlePenPct: 27,
       doodlePct: 80,
-      ecLevel: 'L',
+      errorTolerancePct: 0,
+      ecLevel: 'H',
       showGuide: false,
       seed: 23,
       customIcons: []
@@ -1311,11 +1671,13 @@
       const style = STYLES[state.style] || STYLES.marker;
       const qrSize = candidates[0].size;
       const cell = w / (qrSize + QUIET_ZONE * 2);
-      const penW = cell * (state.penPct / 100);
+      const textPenW = cell * (state.textPenPct / 100);
+      const penW = cell * (state.doodlePenPct / 100);
 
       // Step 1: Build vector strokes & pick best of 8 QR masks
       const baseRng = mulberry32(state.seed * 7919 + 3);
-      const rawStrokes = buildVectorStrokesForText(state.text, candidates[0], QUIET_ZONE, cell, baseRng);
+      const decorMeta = { hearts: [], highlights: [], textZones: [] };
+      const rawStrokes = buildVectorStrokesForText(state.text, candidates[0], QUIET_ZONE, cell, baseRng, decorMeta);
 
       let bestQR = candidates[0];
       let bestScore = -Infinity;
@@ -1340,12 +1702,18 @@
       ctx.fillStyle = style.bg;
       ctx.fillRect(0, 0, w, w);
 
+      // Step 2.5: Back-layer cute point-color decorations (strictly BEHIND text & QR data dots)
+      if (state.cuteMode) {
+        drawCuteBackDecorations(ctx, decorMeta, cell);
+        drawCuteSparkles(ctx, bestQR, QUIET_ZONE, cell, decorMeta, mulberry32(state.seed * 3137 + 91));
+      }
+
       // Step 3: Draw warped cute Korean + English handwritten strokes
-      const warpedStrokes = warpStrokesToQR(rawStrokes, bestQR, QUIET_ZONE, cell, penW);
+      const warpedStrokes = warpStrokesToQR(rawStrokes, bestQR, QUIET_ZONE, cell, textPenW);
       ctx.save();
       ctx.strokeStyle = style.ink;
       ctx.fillStyle = style.ink;
-      ctx.lineWidth = penW;
+      ctx.lineWidth = textPenW;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (const pts of warpedStrokes) {
@@ -1490,6 +1858,10 @@
               const tilt = (rng() - 0.5) * 0.24; // playful free tilt!
               const pick = rng();
 
+              if (state.cuteMode && pick < 0.72) {
+                drawCuteCheekBlush(ctx, x10 - cell * 0.18, y10 - cell * 0.10, x12 + cell * 0.18, y12 - cell * 0.10, cell);
+              }
+
               if (pick < 0.36) {
                 // Free-spirited crooked Tin-Can Robot!
                 ctx.lineWidth = penW * 0.64;
@@ -1611,6 +1983,9 @@
               }
 
               const kind = rng();
+              if (state.cuteMode && (kind < 0.32 || kind >= 0.62)) {
+                drawCuteCheekBlush(ctx, x00 - cell * 0.10, (y00 + y10) * 0.52, x01 + cell * 0.10, (y01 + y11) * 0.52, cell);
+              }
               if (kind < 0.32) {
                 // Tilted Mini Tin-Can Robot (2x2)!
                 ctx.lineWidth = penW * 0.62;
@@ -1670,6 +2045,10 @@
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const cx = (x00 + x02) * 0.5, cy = (y00 + y11) * 0.5;
               const tilt = (rng() - 0.5) * 0.34; // super playful tilt!
+
+              if (state.cuteMode) {
+                drawCuteCheekBlush(ctx, x00 - cell * 0.14, y00 + cell * 0.40, x02 + cell * 0.14, y02 + cell * 0.40, cell);
+              }
 
               // Wobbly sketchy face outline
               ctx.lineWidth = penW * 0.58;
@@ -1959,29 +2338,76 @@
         }
       }
 
-      // Step 5: Remaining isolated single BLACK centers (now way fewer!)
+      // Error-tolerance CW budget (strictly bounded within RS error-correction capacity with 1 CW safety margin per block)
+      const safeMaxPerBlock = Math.max(0, bestQR.maxErrPerBlock - 1);
+      const blockBudget = Math.floor(safeMaxPerBlock * (state.errorTolerancePct / 100));
+      const totalBudget = blockBudget * bestQR.numBlocks;
+      const spentCW = new Set();
+      const blockSpent = new Uint16Array(bestQR.numBlocks);
+      const inTextZone = (px, py) => decorMeta.textZones.some(z => px >= z.x0 && px <= z.x1 && py >= z.y0 && py <= z.y1);
+      const trySacrificeCell = (r, c) => {
+        if (blockBudget <= 0) return false;
+        const cw = bestQR.cwMap[r][c];
+        if (cw < 0) return false; // Never sacrifice function patterns (finders, alignment, timing, format)
+        if (spentCW.has(cw)) return true; // Free ride on already-sacrificed CW
+        const blk = bestQR.cwBlock[cw];
+        if (blockSpent[blk] >= blockBudget) return false;
+        spentCW.add(cw);
+        blockSpent[blk]++;
+        return true;
+      };
+
+      // Pre-reserve budget for text-stroke white-guard holes (Priority 1 for readability!)
+      const skipWhiteGuard = Array.from({ length: qrSize }, () => new Uint8Array(qrSize));
+      if (blockBudget > 0) {
+        for (let r = 0; r < qrSize; r++) {
+          for (let c = 0; c < qrSize; c++) {
+            if (bestQR.isProtected[r][c] || bestQR.mat[r][c] !== 0) continue;
+            if (!textCovers[r][c]) continue;
+            const [cx, cy] = cellCenter(r, c);
+            if (inTextZone(cx, cy) && trySacrificeCell(r, c)) {
+              skipWhiteGuard[r][c] = 1;
+            }
+          }
+        }
+      }
+
+      // Step 5: Remaining isolated single BLACK centers (skip distracting ones over text if budget allows)
       let singleCount = 0;
+      let skippedDots = 0;
+      const singleCells = [];
       for (let r = 0; r < qrSize; r++) {
         for (let c = 0; c < qrSize; c++) {
           if (!isAvailBlack(r, c)) continue;
-          singleCount++;
           const [cx, cy] = cellCenter(r, c);
-          let kind = 'dot';
-          if (style.ornaments && rng() < doodleProb * 0.65) {
-            const p = rng();
-            if (p < 0.42) kind = 'asterisk';
-            else if (p < 0.70) kind = 'heart';
-            else if (p < 0.88) kind = 'caret';
-            else kind = 'dash';
-          }
+          singleCells.push({ r, c, cx, cy, inText: inTextZone(cx, cy) });
+        }
+      }
+      // Prioritize sacrificing dots inside text zones first, then outside if tolerance >= 50%
+      singleCells.sort((a, b) => (b.inText ? 1 : 0) - (a.inText ? 1 : 0));
 
-          if (state.style === 'pop' && kind !== 'dot') {
-            const acc = rng() < 0.5 ? style.accent : style.accent2;
-            drawCleanDoodleMark(ctx, cx, cy, cell, kind, acc, penW, rng);
-            drawCleanDoodleMark(ctx, cx, cy, cell * 0.88, 'dot', style.ink, penW * 0.82, rng);
-          } else {
-            drawCleanDoodleMark(ctx, cx, cy, cell, kind, style.ink, penW, rng);
-          }
+      for (const item of singleCells) {
+        const { r, c, cx, cy, inText } = item;
+        if (blockBudget > 0 && (inText || state.errorTolerancePct >= 50) && trySacrificeCell(r, c)) {
+          skippedDots++;
+          continue;
+        }
+        singleCount++;
+        let kind = 'dot';
+        if (style.ornaments && rng() < doodleProb * 0.65) {
+          const p = rng();
+          if (p < 0.42) kind = 'asterisk';
+          else if (p < 0.70) kind = 'heart';
+          else if (p < 0.88) kind = 'caret';
+          else kind = 'dash';
+        }
+
+        if (state.style === 'pop' && kind !== 'dot') {
+          const acc = rng() < 0.5 ? style.accent : style.accent2;
+          drawCleanDoodleMark(ctx, cx, cy, cell, kind, acc, penW, rng);
+          drawCleanDoodleMark(ctx, cx, cy, cell * 0.88, 'dot', style.ink, penW * 0.82, rng);
+        } else {
+          drawCleanDoodleMark(ctx, cx, cy, cell, kind, style.ink, penW, rng);
         }
       }
 
@@ -1992,11 +2418,13 @@
       for (let r = 0; r < qrSize; r++) {
         for (let c = 0; c < qrSize; c++) {
           if (bestQR.isProtected[r][c] || bestQR.mat[r][c] !== 0) continue;
+          if (skipWhiteGuard[r][c]) continue;
           const cx = (QUIET_ZONE + c + 0.5) * cell;
           const cy = (QUIET_ZONE + r + 0.5) * cell;
           const idx = (Math.round(cy) * w + Math.round(cx)) * 4;
           const lum = 0.299 * preGuard[idx] + 0.587 * preGuard[idx + 1] + 0.114 * preGuard[idx + 2];
           if (lum < 190) {
+            if (blockBudget > 0 && inTextZone(cx, cy) && trySacrificeCell(r, c)) continue;
             ctx.beginPath();
             ctx.arc(cx, cy, cell * 0.19, 0, Math.PI * 2);
             ctx.fill();
@@ -2006,11 +2434,11 @@
       ctx.restore();
 
       // Step 7: Draw crisp Finders + Alignment Pattern(s)
-      drawCleanFinder(ctx, 0, 0, QUIET_ZONE, cell, style);
-      drawCleanFinder(ctx, 0, qrSize - 7, QUIET_ZONE, cell, style);
-      drawCleanFinder(ctx, qrSize - 7, 0, QUIET_ZONE, cell, style);
+      drawCleanFinder(ctx, 0, 0, QUIET_ZONE, cell, style, state.cuteMode);
+      drawCleanFinder(ctx, 0, qrSize - 7, QUIET_ZONE, cell, style, state.cuteMode);
+      drawCleanFinder(ctx, qrSize - 7, 0, QUIET_ZONE, cell, style, state.cuteMode);
       for (const [ar, ac] of bestQR.alignCenters) {
-        drawCleanAlignment(ctx, ar, ac, QUIET_ZONE, cell, style);
+        drawCleanAlignment(ctx, ar, ac, QUIET_ZONE, cell, style, state.cuteMode, state.alignTheme);
       }
 
       // Step 8: Live pixel verification
@@ -2033,19 +2461,39 @@
 
       document.getElementById('qrMetaBadge').textContent = `V${bestQR.version} · ${qrSize}×${qrSize}`;
       document.getElementById('maskStats').textContent =
-        `V${bestQR.version} (${qrSize}×${qrSize}) · 캐릭터/화살표 ${charCount}개 · 잔여 점 ${singleCount}개`;
+        `V${bestQR.version} (${qrSize}×${qrSize}) · 캐릭터/화살표 ${charCount}개 · 잔여 점 ${singleCount}개${skippedDots ? ` (정리 ${skippedDots}개)` : ''}`;
+      const tolHint = document.getElementById('toleranceHint');
+      if (tolHint) {
+        tolHint.textContent = `오류 정정(${bestQR.ecLevel}) 허용 예산: ${totalBudget} / ${bestQR.totalMaxErrCW} CW`;
+      }
 
       const dot = document.getElementById('verifyDot');
       const title = document.getElementById('verifyTitle');
       const detail = document.getElementById('verifyDetail');
-      if (verification.ok) {
+      const cwBadge = document.getElementById('cwLossBadge');
+
+      if (cwBadge) {
+        const statusText = verification.rsRecoverable ? '복구 가능' : '한계 초과';
+        cwBadge.textContent = `CW 손실: ${verification.totalErrCW} / ${verification.totalMaxErrCW} (${statusText})`;
+        cwBadge.className = `text-[11px] font-mono px-2 py-0.5 rounded-full border whitespace-nowrap ${
+          verification.rsRecoverable
+            ? 'bg-[var(--secondary)] border-[var(--border)] text-[var(--foreground)]'
+            : 'bg-red-50 border-[var(--error)] text-[var(--error)] font-semibold'
+        }`;
+      }
+
+      if (verification.exactMatch) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
-        title.textContent = `실제 QR 디코딩 검증 성공 (${verification.accuracy.toFixed(0)}% 일치)`;
+        title.textContent = `실제 QR 디코딩 검증 성공 (100% 일치)`;
+        detail.textContent = verification.decoded;
+      } else if (verification.rsRecoverable) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
+        title.textContent = `실제 QR 스캔 가능 (RS 복구 · ${verification.accuracy.toFixed(1)}%)`;
         detail.textContent = verification.decoded;
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0';
-        title.textContent = `부분 불일치 (${verification.mismatches}칸)`;
-        detail.textContent = verification.decoded || '다시 섞기를 눌러보세요';
+        title.textContent = `스캔 위험 (불일치 ${verification.mismatches}칸)`;
+        detail.textContent = verification.decoded || '오차 허용을 낮추거나 오류 정정 레벨을 올려보세요';
       }
     }
 
@@ -2069,6 +2517,22 @@
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
         }`;
       });
+      document.querySelectorAll('.cute-toggle-btn').forEach(btn => {
+        const active = (btn.dataset.cute === '1') === state.cuteMode;
+        btn.className = `cute-toggle-btn px-2.5 py-1 rounded-md text-xs transition cursor-pointer ${
+          active
+            ? 'bg-[var(--card)] text-[var(--foreground)] font-semibold shadow-xs'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      document.querySelectorAll('.align-btn').forEach(btn => {
+        const active = state.cuteMode && btn.dataset.align === state.alignTheme;
+        btn.className = `align-btn px-2 py-1.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
+          active
+            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
+        } ${state.cuteMode ? '' : 'opacity-65'}`;
+      });
     }
 
     const SAMPLES = {
@@ -2080,9 +2544,14 @@
 
     document.getElementById('inputUrl').addEventListener('input', (e) => { state.url = e.target.value; renderDoodleQR(); });
     document.getElementById('inputText').addEventListener('input', (e) => { state.text = e.target.value; renderDoodleQR(); });
-    document.getElementById('rangePen').addEventListener('input', (e) => {
-      state.penPct = Number(e.target.value);
-      document.getElementById('valPen').textContent = `${state.penPct}%`;
+    document.getElementById('rangeTextPen').addEventListener('input', (e) => {
+      state.textPenPct = Number(e.target.value);
+      document.getElementById('valTextPen').textContent = `${state.textPenPct}%`;
+      renderDoodleQR();
+    });
+    document.getElementById('rangeDoodlePen').addEventListener('input', (e) => {
+      state.doodlePenPct = Number(e.target.value);
+      document.getElementById('valDoodlePen').textContent = `${state.doodlePenPct}%`;
       renderDoodleQR();
     });
     document.getElementById('rangeDoodle').addEventListener('input', (e) => {
@@ -2090,11 +2559,33 @@
       document.getElementById('valDoodle').textContent = `${state.doodlePct}%`;
       renderDoodleQR();
     });
+    document.getElementById('rangeTolerance').addEventListener('input', (e) => {
+      state.errorTolerancePct = Number(e.target.value);
+      document.getElementById('valTolerance').textContent = `${state.errorTolerancePct}%`;
+      renderDoodleQR();
+    });
     document.getElementById('selectEc').addEventListener('change', (e) => { state.ecLevel = e.target.value; renderDoodleQR(); });
     document.getElementById('checkGuide').addEventListener('change', (e) => { state.showGuide = e.target.checked; renderDoodleQR(); });
     document.getElementById('btnShuffle').addEventListener('click', () => {
       state.seed = Math.floor(Math.random() * 100000) + 1;
       renderDoodleQR();
+    });
+
+    document.querySelectorAll('.cute-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cuteMode = btn.dataset.cute === '1';
+        updateButtons();
+        renderDoodleQR();
+      });
+    });
+
+    document.querySelectorAll('.align-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.alignTheme = btn.dataset.align;
+        state.cuteMode = true;
+        updateButtons();
+        renderDoodleQR();
+      });
     });
 
     document.querySelectorAll('.ver-btn').forEach(btn => {
