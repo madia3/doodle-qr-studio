@@ -194,16 +194,10 @@
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center doodle-canvas-wrap">
           <div class="w-full max-w-[460px] mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button id="btnHighlighterMode" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer">
-                🖍️ 형광펜 칠하기
-              </button>
-              <span id="canvasModeHint" class="text-[11px] text-[var(--muted-foreground)] hidden sm:inline">모서리 네모 클릭 → 꾸미기</span>
-            </div>
-            <div class="inline-flex rounded-lg p-0.5 bg-[var(--secondary)] border border-[var(--border)]">
-              <button type="button" data-cute="0" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">원본</button>
-              <button type="button" data-cute="1" class="cute-toggle-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">✨ 귀여운 버전</button>
-            </div>
+            <button id="btnHighlighterMode" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer">
+              🖍️ 형광펜 칠하기
+            </button>
+            <span id="canvasModeHint" class="text-[11px] text-[var(--muted-foreground)]">모서리 네모 클릭 → 꾸미기</span>
           </div>
 
           <!-- Highlighter Toolbar (shown when highlighter mode is ON or strokes exist) -->
@@ -2880,14 +2874,6 @@
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
         }`;
       });
-      document.querySelectorAll('.cute-toggle-btn').forEach(btn => {
-        const active = (btn.dataset.cute === '1') === state.cuteMode;
-        btn.className = `cute-toggle-btn px-2.5 py-1 rounded-md text-xs transition cursor-pointer ${
-          active
-            ? 'bg-[var(--card)] text-[var(--foreground)] font-semibold shadow-xs'
-            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-        }`;
-      });
       // Highlighter mode button & toolbar
       const hlBtn = document.getElementById('btnHighlighterMode');
       const hlBar = document.getElementById('highlighterBar');
@@ -2997,14 +2983,6 @@
     document.getElementById('btnShuffle').addEventListener('click', () => {
       state.seed = Math.floor(Math.random() * 100000) + 1;
       renderDoodleQR();
-    });
-
-    document.querySelectorAll('.cute-toggle-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.cuteMode = btn.dataset.cute === '1';
-        updateButtons();
-        renderDoodleQR();
-      });
     });
 
     // Highlighter toolbar bindings
