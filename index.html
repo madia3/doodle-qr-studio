@@ -208,13 +208,13 @@
 
           <!-- Highlighter Toolbar (shown when highlighter mode is ON or strokes exist) -->
           <div id="highlighterBar" class="hidden w-full max-w-[460px] mb-2.5 px-3 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
               <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">색상</span>
-              <button type="button" data-hl-color="yellow" title="파스텔 옐로우" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#FFE87D"></button>
-              <button type="button" data-hl-color="pink" title="파스텔 핑크" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#FFC6D6"></button>
-              <button type="button" data-hl-color="mint" title="파스텔 민트" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#B0EEDC"></button>
-              <button type="button" data-hl-color="sky" title="파스텔 스카이" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#B6DEFF"></button>
-              <button type="button" data-hl-color="lavender" title="파스텔 라벤더" class="hl-color-btn w-5 h-5 rounded-full border-2 cursor-pointer transition" style="background:#DAC6FF"></button>
+              <button type="button" data-hl-color="yellow" title="파스텔 옐로우" class="hl-color-btn rounded-full cursor-pointer transition shrink-0 p-0" style="width:24px;height:24px;min-width:24px;min-height:24px;border:1.5px solid rgba(0,0,0,0.16);background:#FFE87D"></button>
+              <button type="button" data-hl-color="pink" title="파스텔 핑크" class="hl-color-btn rounded-full cursor-pointer transition shrink-0 p-0" style="width:24px;height:24px;min-width:24px;min-height:24px;border:1.5px solid rgba(0,0,0,0.16);background:#FFC6D6"></button>
+              <button type="button" data-hl-color="mint" title="파스텔 민트" class="hl-color-btn rounded-full cursor-pointer transition shrink-0 p-0" style="width:24px;height:24px;min-width:24px;min-height:24px;border:1.5px solid rgba(0,0,0,0.16);background:#B0EEDC"></button>
+              <button type="button" data-hl-color="sky" title="파스텔 스카이" class="hl-color-btn rounded-full cursor-pointer transition shrink-0 p-0" style="width:24px;height:24px;min-width:24px;min-height:24px;border:1.5px solid rgba(0,0,0,0.16);background:#B6DEFF"></button>
+              <button type="button" data-hl-color="lavender" title="파스텔 라벤더" class="hl-color-btn rounded-full cursor-pointer transition shrink-0 p-0" style="width:24px;height:24px;min-width:24px;min-height:24px;border:1.5px solid rgba(0,0,0,0.16);background:#DAC6FF"></button>
             </div>
             <div class="flex items-center gap-1.5">
               <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
@@ -228,7 +228,7 @@
           </div>
 
           <div class="w-full max-w-[460px] aspect-square rounded-xl overflow-hidden shadow-sm border border-[var(--border)] bg-white relative">
-            <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block touch-none"></canvas>
+            <canvas id="qrCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
           </div>
 
           <!-- Corner / Alignment Interactive Customization Panel (appears when clicking any of the 3 finders or bottom-right alignment square) -->
@@ -260,13 +260,13 @@
                 <button type="button" data-c-round="soft" class="c-round-btn px-2 py-0.5 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">둥글게</button>
                 <button type="button" data-c-round="pill" class="c-round-btn px-2 py-0.5 rounded-md text-[11px] border bg-[var(--card)] cursor-pointer">몽글게</button>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-2">
                 <span class="text-[11px] text-[var(--muted-foreground)]">색상</span>
-                <button type="button" data-c-ink="default" title="기본 잉크" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:linear-gradient(135deg,#111827 50%,#4B5563 50%)"></button>
-                <button type="button" data-c-ink="#182A4F" title="딥 네이비" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#182A4F"></button>
-                <button type="button" data-c-ink="#6B2142" title="다크 베리" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#6B2142"></button>
-                <button type="button" data-c-ink="#1B4332" title="포레스트" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#1B4332"></button>
-                <button type="button" data-c-ink="#4A2C2A" title="초코 브라운" class="c-ink-btn w-4 h-4 rounded-full border-2 cursor-pointer" style="background:#4A2C2A"></button>
+                <button type="button" data-c-ink="default" title="기본 잉크" class="c-ink-btn rounded-full cursor-pointer shrink-0 p-0" style="width:20px;height:20px;min-width:20px;min-height:20px;border:1.5px solid rgba(0,0,0,0.2);background:linear-gradient(135deg,#111827 50%,#4B5563 50%)"></button>
+                <button type="button" data-c-ink="#182A4F" title="딥 네이비" class="c-ink-btn rounded-full cursor-pointer shrink-0 p-0" style="width:20px;height:20px;min-width:20px;min-height:20px;border:1.5px solid rgba(0,0,0,0.2);background:#182A4F"></button>
+                <button type="button" data-c-ink="#6B2142" title="다크 베리" class="c-ink-btn rounded-full cursor-pointer shrink-0 p-0" style="width:20px;height:20px;min-width:20px;min-height:20px;border:1.5px solid rgba(0,0,0,0.2);background:#6B2142"></button>
+                <button type="button" data-c-ink="#1B4332" title="포레스트" class="c-ink-btn rounded-full cursor-pointer shrink-0 p-0" style="width:20px;height:20px;min-width:20px;min-height:20px;border:1.5px solid rgba(0,0,0,0.2);background:#1B4332"></button>
+                <button type="button" data-c-ink="#4A2C2A" title="초코 브라운" class="c-ink-btn rounded-full cursor-pointer shrink-0 p-0" style="width:20px;height:20px;min-width:20px;min-height:20px;border:1.5px solid rgba(0,0,0,0.2);background:#4A2C2A"></button>
                 <label class="inline-flex items-center gap-1 text-[11px] ml-1 cursor-pointer select-none">
                   <input id="checkCornerBlush" type="checkbox" class="rounded accent-[var(--primary)]" />
                   볼터치
@@ -355,22 +355,6 @@
                 <div class="font-semibold">심플 펜</div>
                 <div class="text-[var(--muted-foreground)] mt-0.5">꾸밈 최소화 · 가독성 우선</div>
               </button>
-            </div>
-          </div>
-
-          <!-- Alignment Pattern Character Theme -->
-          <div class="space-y-1.5" id="alignThemeSection">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold">오른쪽 아래 포인트 테마</label>
-              <span class="text-[11px] text-[var(--muted-foreground)]">귀여운 버전 · 25×25 이상</span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-align="cat" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐱 고양이</button>
-              <button type="button" data-align="bear" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐻 곰돌이</button>
-              <button type="button" data-align="bunny" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🐰 토끼</button>
-              <button type="button" data-align="ribbon" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🎀 리본</button>
-              <button type="button" data-align="sprout" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">🌱 새싹</button>
-              <button type="button" data-align="classic" class="align-btn px-2 py-1.5 rounded-lg text-xs border text-center transition cursor-pointer">⬜ 심플</button>
             </div>
           </div>
 
@@ -2904,15 +2888,6 @@
             : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
         }`;
       });
-      document.querySelectorAll('.align-btn').forEach(btn => {
-        const active = state.cuteMode && btn.dataset.align === state.cornerStyles.AL.theme;
-        btn.className = `align-btn px-2 py-1.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
-          active
-            ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold'
-            : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)]'
-        } ${state.cuteMode ? '' : 'opacity-65'}`;
-      });
-
       // Highlighter mode button & toolbar
       const hlBtn = document.getElementById('btnHighlighterMode');
       const hlBar = document.getElementById('highlighterBar');
@@ -2937,11 +2912,12 @@
       }
       if (canvasEl) {
         canvasEl.style.cursor = state.highlighterMode ? 'crosshair' : 'default';
+        canvasEl.style.touchAction = state.highlighterMode ? 'none' : 'pan-y';
       }
       document.querySelectorAll('.hl-color-btn').forEach(btn => {
         const active = btn.dataset.hlColor === state.highlighterColor;
-        btn.style.borderColor = active ? 'var(--primary)' : 'rgba(0,0,0,0.15)';
-        btn.style.transform = active ? 'scale(1.18)' : 'scale(1)';
+        btn.style.boxShadow = active ? '0 0 0 2px #fff, 0 0 0 4px var(--primary)' : 'none';
+        btn.style.transform = active ? 'scale(1.12)' : 'scale(1)';
       });
       document.querySelectorAll('.hl-size-btn').forEach(btn => {
         const active = btn.dataset.hlSize === state.highlighterSize;
@@ -2979,8 +2955,8 @@
           });
           document.querySelectorAll('.c-ink-btn').forEach(btn => {
             const active = btn.dataset.cInk === cfg.ink;
-            btn.style.borderColor = active ? 'var(--primary)' : 'rgba(0,0,0,0.2)';
-            btn.style.transform = active ? 'scale(1.22)' : 'scale(1)';
+            btn.style.boxShadow = active ? '0 0 0 2px #fff, 0 0 0 4px var(--primary)' : 'none';
+            btn.style.transform = active ? 'scale(1.12)' : 'scale(1)';
           });
           const blushEl = document.getElementById('checkCornerBlush');
           if (blushEl) blushEl.checked = !!cfg.blush;
@@ -3026,18 +3002,6 @@
     document.querySelectorAll('.cute-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.cuteMode = btn.dataset.cute === '1';
-        updateButtons();
-        renderDoodleQR();
-      });
-    });
-
-    document.querySelectorAll('.align-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const theme = btn.dataset.align;
-        state.alignTheme = theme;
-        state.cornerStyles.AL.theme = theme;
-        state.cornerStyles.AL.blush = theme !== 'classic';
-        state.cuteMode = true;
         updateButtons();
         renderDoodleQR();
       });
@@ -3141,6 +3105,13 @@
     let isDrawingHighlight = false;
     let activeHighlightStroke = null;
     let hlRenderPending = false;
+
+    // Prevent iOS Safari vertical page scroll while painting with highlighter
+    const preventScrollWhileHighlighting = (e) => {
+      if (state.highlighterMode) e.preventDefault();
+    };
+    qrCanvasEl.addEventListener('touchstart', preventScrollWhileHighlighting, { passive: false });
+    qrCanvasEl.addEventListener('touchmove', preventScrollWhileHighlighting, { passive: false });
 
     const getNormPos = (e) => {
       const rect = qrCanvasEl.getBoundingClientRect();
