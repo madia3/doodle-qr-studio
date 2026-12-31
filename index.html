@@ -188,16 +188,16 @@
           <!-- Unified 4-Button Action Bar -->
           <div class="w-full max-w-[460px] mb-2.5 grid grid-cols-4 gap-1.5">
             <button id="btnShuffle" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
-              🎲 다시 섞기
+              다시 섞기
             </button>
             <button id="btnHighlighterMode" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
-              🖍️ 형광펜
+              형광펜
             </button>
             <button id="btnCornerMode" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
-              ✨ 모서리
+              모서리
             </button>
             <button id="btnDownload" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
-              💾 저장
+              저장
             </button>
           </div>
 
@@ -217,7 +217,7 @@
                 <button type="button" data-hl-size="md" class="hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">보통</button>
                 <button type="button" data-hl-size="lg" class="hl-size-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">굵게</button>
               </div>
-              <button id="btnHlUndo" type="button" class="px-2 py-1 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">↩ 되돌리기</button>
+              <button id="btnHlUndo" type="button" class="px-2 py-1 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">되돌리기</button>
               <button id="btnHlClear" type="button" class="px-2 py-1 rounded-md text-[11px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--error)] text-[var(--muted-foreground)] cursor-pointer">지우기</button>
             </div>
           </div>
@@ -3113,7 +3113,7 @@
             ? 'border-2 border-[var(--primary)] bg-[var(--secondary)] text-[var(--primary)] font-semibold'
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium hover:border-[var(--primary)]'
         }`;
-        hlBtn.textContent = state.highlighterMode ? '🖍️ 칠하는 중' : '🖍️ 형광펜';
+        hlBtn.textContent = state.highlighterMode ? '칠하는 중' : '형광펜';
       }
       if (cornerBtn) {
         const cornerActive = !!state.selectedCorner;
@@ -3482,19 +3482,74 @@
       });
     });
 
-    document.getElementById('btnDownload').addEventListener('click', () => {
+    const openSaveModal = (dataUrl) => {
+      let modal = document.getElementById('saveFallbackModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'saveFallbackModal';
+        modal.className = 'fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
+        modal.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 max-w-xs w-full space-y-3 text-center shadow-xl">
+            <div class="text-sm font-bold">QR 이미지 저장</div>
+            <p class="text-xs text-[var(--muted-foreground)]">아래 이미지를 길게 눌러 <b>사진에 저장</b>하세요.</p>
+            <img id="saveFallbackImg" alt="Doodle QR" class="w-full rounded-xl border border-[var(--border)] bg-white" />
+            <button id="btnCloseSaveModal" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">닫기</button>
+          </div>`;
+        document.body.appendChild(modal);
+        modal.addEventListener('click', (ev) => {
+          if (ev.target === modal || ev.target.id === 'btnCloseSaveModal') modal.classList.add('hidden');
+        });
+      }
+      document.getElementById('saveFallbackImg').src = dataUrl;
+      modal.classList.remove('hidden');
+    };
+
+    document.getElementById('btnDownload').addEventListener('click', async () => {
       const prevGuide = state.showGuide;
       isExportingPng = true;
       state.showGuide = false;
       renderDoodleQR();
+
       const canvas = document.getElementById('qrCanvas');
-      const link = document.createElement('a');
-      link.download = 'trovevox-doodle-qr.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const dataUrl = canvas.toDataURL('image/png');
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+
       isExportingPng = false;
       state.showGuide = prevGuide;
       renderDoodleQR();
+
+      const fileName = 'doodle-qr.png';
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      // 1. On mobile (especially iOS Safari), use native Share Sheet so user can save directly to Photos
+      if (isMobile && blob && navigator.share && navigator.canShare) {
+        try {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: '낙서 QR 코드' });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // User cancelled share sheet
+        }
+      }
+
+      // 2. Desktop & standard browsers: DOM-attached Blob URL download
+      if (blob && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        return;
+      }
+
+      // 3. Fallback for iOS in-app browsers without Web Share: show long-press save modal
+      openSaveModal(dataUrl);
     });
 
     window.addEventListener('themechange', renderDoodleQR);
