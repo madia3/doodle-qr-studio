@@ -1508,6 +1508,8 @@
 
       let matched = 0;
       let fnMismatches = 0;
+      let protectedMismatches = 0;
+      let timingMismatches = 0;
       const total = qr.size * qr.size;
       const sampled = Array.from({ length: qr.size }, () => new Uint8Array(qr.size));
       const offsets = [[0, 0], [-0.08, 0], [0.08, 0], [0, -0.08], [0, 0.08]];
@@ -1527,9 +1529,29 @@
             matched++;
           } else if (qr.isFn[r][c]) {
             fnMismatches++;
+            if (qr.isProtected[r][c]) {
+              protectedMismatches++;
+            } else if ((r === 6 && c >= 8 && c < qr.size - 8) || (c === 6 && r >= 8 && r < qr.size - 8)) {
+              timingMismatches++;
+            }
           }
         }
       }
+
+      // Check both 15-bit Format Info copies separately (ISO/IEC 18004 BCH(15,5) corrects up to 3 bit errors per copy)
+      const sz = qr.size;
+      const fmtCoordsA = [
+        [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],
+        [5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
+      ];
+      const fmtCoordsB = [
+        [sz-1,8],[sz-2,8],[sz-3,8],[sz-4,8],[sz-5,8],[sz-6,8],[sz-7,8],
+        [8,sz-8],[8,sz-7],[8,sz-6],[8,sz-5],[8,sz-4],[8,sz-3],[8,sz-2],[8,sz-1]
+      ];
+      const countErrs = (coords) => coords.reduce((acc, [r, c]) => acc + (sampled[r][c] !== qr.mat[r][c] ? 1 : 0), 0);
+      const fmtErrA = countErrs(fmtCoordsA);
+      const fmtErrB = countErrs(fmtCoordsB);
+      const fmtRecoverable = Math.min(fmtErrA, fmtErrB) <= 3;
 
       const rawBits = [];
       let upward = true;
@@ -1567,7 +1589,9 @@
         }
       }
       const maxBlockErr = blockErrors.reduce((m, v) => Math.max(m, v), 0);
-      const rsRecoverable = fnMismatches === 0 && maxBlockErr <= qr.maxErrPerBlock;
+      const fnOk = protectedMismatches === 0 && fmtRecoverable && timingMismatches <= 2;
+      const cwOk = maxBlockErr <= qr.maxErrPerBlock;
+      const rsRecoverable = fnOk && cwOk;
 
       const [, blockDefs] = QR_SPECS[qr.version][qr.ecLevel];
       const blockSizes = [];
@@ -1618,6 +1642,8 @@
         ok: exactMatch || rsRecoverable,
         exactMatch,
         rsRecoverable,
+        cwOk,
+        fnOk,
         decoded: rsRecoverable ? qr.encodedText : decoded,
         accuracy: (matched / total) * 100,
         mismatches: total - matched,
@@ -2473,7 +2499,9 @@
       const cwBadge = document.getElementById('cwLossBadge');
 
       if (cwBadge) {
-        const statusText = verification.rsRecoverable ? '복구 가능' : '한계 초과';
+        const statusText = verification.rsRecoverable
+          ? '복구 가능'
+          : (!verification.cwOk ? 'CW 초과' : '기능패턴 손상');
         cwBadge.textContent = `CW 손실: ${verification.totalErrCW} / ${verification.totalMaxErrCW} (${statusText})`;
         cwBadge.className = `text-[11px] font-mono px-2 py-0.5 rounded-full border whitespace-nowrap ${
           verification.rsRecoverable
@@ -2490,10 +2518,14 @@
         dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
         title.textContent = `실제 QR 스캔 가능 (RS 복구 · ${verification.accuracy.toFixed(1)}%)`;
         detail.textContent = verification.decoded;
+      } else if (!verification.cwOk) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0';
+        title.textContent = `스캔 위험 (블록 CW 초과 ${verification.maxBlockErr}/${verification.maxErrPerBlock})`;
+        detail.textContent = verification.decoded || '오차 허용을 낮추거나 오류 정정 레벨을 올려보세요';
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0';
-        title.textContent = `스캔 위험 (불일치 ${verification.mismatches}칸)`;
-        detail.textContent = verification.decoded || '오차 허용을 낮추거나 오류 정정 레벨을 올려보세요';
+        title.textContent = `스캔 위험 (기능패턴 손상 · 불일치 ${verification.mismatches}칸)`;
+        detail.textContent = verification.decoded || '다시 섞기를 눌러보세요';
       }
     }
 
