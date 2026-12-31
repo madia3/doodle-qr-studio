@@ -2023,10 +2023,30 @@
       };
 
       let charCount = 0;
+      // Anti-repetition shuffle-bag picker: cycles through all variants before repeating any
+      const makeShuffleBag = (items) => {
+        let bag = [];
+        return () => {
+          if (bag.length === 0) {
+            bag = items.slice();
+            for (let i = bag.length - 1; i > 0; i--) {
+              const j = Math.floor(rng() * (i + 1));
+              [bag[i], bag[j]] = [bag[j], bag[i]];
+            }
+          }
+          return bag.pop();
+        };
+      };
+
+      const next4A1 = makeShuffleBag(['robot', 'cat', 'crown', 'puppy', 'car']);
+      const next4A2 = makeShuffleBag(['bear', 'cloud', 'frog']);
+      const next4A3 = makeShuffleBag(['ghost', 'penguin', 'rocket']);
+      const next4B  = makeShuffleBag(['robot', 'flower', 'ghost', 'gift', 'butterfly']);
+      const next4C  = makeShuffleBag(['face', 'cat', 'ribbon', 'tulip', 'bird']);
 
       if (style.ornaments && doodleProb > 0.05) {
-        // 4A. Large 3x2 & 2x3 Characters (Robots, Cats, Bears, Tall Ghosts/Penguins, Crowns, Big Faces!)
-        // 4A-1: 3x2 U-shape (5 cells) or full 3x2 (6 cells)
+        // 4A. Large 3x2 & 2x3 Characters (diverse shuffle-bag rotation!)
+        // 4A-1: 3x2 U-shape (5 cells) or full 3x2 (6 cells) -> Robot / Cat / Crown / Puppy / Mini Car
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 2; c++) {
             const base5 = [[0,0],[0,2],[1,0],[1,1],[1,2]];
@@ -2050,15 +2070,14 @@
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const [x12, y12] = cellCenter(r + 1, c + 2);
               const cx = x11, cy = (y00 + y11) * 0.5;
-              const tilt = (rng() - 0.5) * 0.22;
-              const pick = rng();
+              const tilt = (rng() - 0.5) * 0.20;
+              const kind = next4A1();
 
-              if (state.cuteMode && pick < 0.72) {
+              if (state.cuteMode && (kind === 'robot' || kind === 'cat' || kind === 'puppy')) {
                 drawCuteCheekBlush(ctx, x10 - cell * 0.18, y10 - cell * 0.10, x12 + cell * 0.18, y12 - cell * 0.10, cell);
               }
 
-              if (pick < 0.36) {
-                // Big Crooked Tin-Can Robot!
+              if (kind === 'robot') {
                 ctx.lineWidth = penW * 0.68;
                 sketchBox(cx, cy, cell * 2.75, cell * 1.72, tilt);
                 const antDir = rng() < 0.5 ? -1 : 1;
@@ -2082,8 +2101,7 @@
                 for (const [px, py] of [[x10,y10],[x11,y11],[x12,y12]]) {
                   ctx.beginPath(); ctx.arc(px, py, cell * 0.18, 0, Math.PI * 2); ctx.fill();
                 }
-              } else if (pick < 0.72) {
-                // Big Sketchy Cat with Whiskers & Tilted Head!
+              } else if (kind === 'cat') {
                 ctx.lineWidth = penW * 0.66;
                 sketchEllipse(cx, cy + cell * 0.12, cell * 1.38, cell * 0.80, tilt);
                 ctx.lineWidth = penW * 0.84;
@@ -2108,6 +2126,34 @@
                 ctx.moveTo(x12 + cell * 0.36, y12 - cell * 0.06); ctx.lineTo(x12 + cell * 0.64, y12 - cell * 0.14);
                 ctx.moveTo(x12 + cell * 0.36, y12 + cell * 0.10); ctx.lineTo(x12 + cell * 0.62, y12 + cell * 0.18);
                 ctx.stroke();
+              } else if (kind === 'puppy') {
+                // Cute floppy-eared puppy!
+                ctx.lineWidth = penW * 0.64;
+                sketchEllipse(cx, cy + cell * 0.10, cell * 1.15, cell * 0.78, tilt);
+                // Floppy ears on left & right
+                ctx.beginPath();
+                ctx.ellipse(x00 - cell * 0.24, cy + cell * 0.12, cell * 0.26, cell * 0.56, 0.22, 0, Math.PI * 2);
+                ctx.ellipse(x02 + cell * 0.24, cy + cell * 0.12, cell * 0.26, cell * 0.56, -0.22, 0, Math.PI * 2);
+                ctx.stroke();
+                for (const [dr, dc] of req) {
+                  const [px, py] = cellCenter(r + dr, c + dc);
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (kind === 'car') {
+                // Cute mini doodle car with roof & two wheels!
+                ctx.lineWidth = penW * 0.66;
+                sketchBox(cx, y11 - cell * 0.05, cell * 2.75, cell * 0.85, tilt * 0.4);
+                ctx.beginPath();
+                ctx.moveTo(x00 - cell * 0.18, y00 + cell * 0.30);
+                ctx.quadraticCurveTo(cx, y00 - cell * 0.55, x02 + cell * 0.18, y02 + cell * 0.30);
+                ctx.stroke();
+                for (const [px, py] of [[x10,y10],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py + cell * 0.08, cell * 0.28, 0, Math.PI * 2); ctx.fill();
+                }
+                for (const [dr, dc] of req) {
+                  const [px, py] = cellCenter(r + dr, c + dc);
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.19, 0, Math.PI * 2); ctx.fill();
+                }
               } else {
                 // Big Hand-Drawn Crown!
                 ctx.lineWidth = penW * 0.82;
@@ -2129,7 +2175,7 @@
           }
         }
 
-        // 4A-2: 3x2 Arch / Bear-head shape (top 3 + bottom 2 corners, bottom-middle white) -> Big Bear / Fluffy Cloud!
+        // 4A-2: 3x2 Arch shape -> Bear / Fluffy Cloud / Cute Frog
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 2; c++) {
             const req = [[0,0],[0,1],[0,2],[1,0],[1,2]];
@@ -2149,21 +2195,46 @@
               const [x10, y10] = cellCenter(r + 1, c);
               const [x12, y12] = cellCenter(r + 1, c + 2);
               const cx = x01, cy = (y01 + y10) * 0.5;
-              const tilt = (rng() - 0.5) * 0.20;
+              const tilt = (rng() - 0.5) * 0.18;
+              const kind = next4A2();
 
-              if (state.cuteMode) {
+              if (state.cuteMode && kind !== 'cloud') {
                 drawCuteCheekBlush(ctx, x10 - cell * 0.14, y10 + cell * 0.08, x12 + cell * 0.14, y12 + cell * 0.08, cell);
               }
-              // Big round Bear head with two round ears at (0,0) & (0,2)!
-              ctx.lineWidth = penW * 0.66;
-              sketchEllipse(cx, cy + cell * 0.08, cell * 1.38, cell * 0.82, tilt);
-              for (const [px, py] of [[x00,y00],[x02,y02]]) {
-                ctx.beginPath(); ctx.arc(px, py, cell * 0.28, 0, Math.PI * 2); ctx.fill();
-              }
-              // Cute button nose at (0,1) and paws/cheeks at (1,0), (1,2)
-              ctx.beginPath(); ctx.ellipse(x01, y01, cell * 0.24, cell * 0.19, 0, 0, Math.PI * 2); ctx.fill();
-              for (const [px, py] of [[x10,y10],[x12,y12]]) {
-                ctx.beginPath(); ctx.arc(px, py, cell * 0.21, 0, Math.PI * 2); ctx.fill();
+              if (kind === 'bear') {
+                ctx.lineWidth = penW * 0.66;
+                sketchEllipse(cx, cy + cell * 0.08, cell * 1.38, cell * 0.82, tilt);
+                for (const [px, py] of [[x00,y00],[x02,y02]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.28, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.beginPath(); ctx.ellipse(x01, y01, cell * 0.24, cell * 0.19, 0, 0, Math.PI * 2); ctx.fill();
+                for (const [px, py] of [[x10,y10],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.21, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (kind === 'cloud') {
+                // Fluffy doodle cloud!
+                ctx.lineWidth = penW * 0.68;
+                ctx.beginPath();
+                ctx.arc(x00, y00 + cell * 0.15, cell * 0.45, Math.PI * 0.5, Math.PI * 1.65);
+                ctx.arc(x01, y01 - cell * 0.05, cell * 0.52, Math.PI * 1.05, Math.PI * 1.95);
+                ctx.arc(x02, y02 + cell * 0.15, cell * 0.45, Math.PI * 1.35, Math.PI * 0.5);
+                ctx.quadraticCurveTo(cx, y10 + cell * 0.45, x10, y10 + cell * 0.25);
+                ctx.stroke();
+                for (const [dr, dc] of req) {
+                  const [px, py] = cellCenter(r + dr, c + dc);
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.21, 0, Math.PI * 2); ctx.fill();
+                }
+              } else {
+                // Cute Frog with two round top eyes!
+                ctx.lineWidth = penW * 0.66;
+                sketchEllipse(cx, cy + cell * 0.18, cell * 1.36, cell * 0.72, tilt);
+                for (const [px, py] of [[x00,y00],[x02,y02]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.34, 0, Math.PI * 2); ctx.stroke();
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+                for (const [px, py] of [[x01,y01],[x10,y10],[x12,y12]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
               }
               ctx.restore();
               ensurePopCores(r, c, req);
@@ -2171,7 +2242,7 @@
           }
         }
 
-        // 4A-3: 2x3 Tall Character (5+ black cells in a 2x3 column) -> Big Tall Ghost / Penguin / Bunny!
+        // 4A-3: 2x3 Tall Character (5+ black cells) -> Tall Ghost / Penguin / Mini Rocket!
         for (let r = 0; r < qrSize - 2; r++) {
           for (let c = 0; c < qrSize - 1; c++) {
             const avail = [];
@@ -2193,22 +2264,41 @@
               const [x00, y00] = cellCenter(r, c);
               const [x01, y01] = cellCenter(r, c + 1);
               const [x10, y10] = cellCenter(r + 1, c);
+              const [x20, y20] = cellCenter(r + 2, c);
               const [x21, y21] = cellCenter(r + 2, c + 1);
               const cx = (x00 + x01) * 0.5;
               const cy = (y00 + y21) * 0.5;
-              const tilt = (rng() - 0.5) * 0.18;
+              const tilt = (rng() - 0.5) * 0.16;
+              const kind = next4A3();
 
-              if (state.cuteMode) {
+              if (state.cuteMode && kind !== 'rocket') {
                 drawCuteCheekBlush(ctx, x00 - cell * 0.12, (y00 + y10) * 0.52, x01 + cell * 0.12, (y00 + y10) * 0.52, cell);
               }
-              // Tall wobbly Ghost / Penguin body silhouette
               ctx.lineWidth = penW * 0.66;
-              sketchEllipse(cx, cy, cell * 0.92, cell * 1.38, tilt);
-              // Fill every required black center inside the tall character (eyes, belly, feet)
+              if (kind === 'rocket') {
+                // Cute mini rocket pointing up!
+                ctx.beginPath();
+                ctx.moveTo(cx, y00 - cell * 0.52);
+                ctx.quadraticCurveTo(x01 + cell * 0.45, y10, x21 + cell * 0.25, y21 + cell * 0.25);
+                ctx.lineTo(x20 - cell * 0.25, y20 + cell * 0.25);
+                ctx.quadraticCurveTo(x00 - cell * 0.45, y10, cx, y00 - cell * 0.52);
+                ctx.stroke();
+              } else if (kind === 'penguin') {
+                // Chubby penguin silhouette + tiny wings
+                sketchEllipse(cx, cy, cell * 0.94, cell * 1.38, tilt);
+                ctx.beginPath();
+                ctx.moveTo(cx - cell * 0.88, cy - cell * 0.15);
+                ctx.quadraticCurveTo(cx - cell * 1.18, cy + cell * 0.25, cx - cell * 0.78, cy + cell * 0.50);
+                ctx.moveTo(cx + cell * 0.88, cy - cell * 0.15);
+                ctx.quadraticCurveTo(cx + cell * 1.18, cy + cell * 0.25, cx + cell * 0.78, cy + cell * 0.50);
+                ctx.stroke();
+              } else {
+                // Tall wobbly Ghost silhouette
+                sketchEllipse(cx, cy, cell * 0.92, cell * 1.38, tilt);
+              }
               for (const [dr, dc] of avail) {
                 const [px, py] = cellCenter(r + dr, c + dc);
-                const rad = dr === 0 ? cell * 0.21 : cell * 0.20;
-                ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
               }
               ctx.restore();
               ensurePopCores(r, c, avail);
@@ -2298,11 +2388,11 @@
                 continue;
               }
 
-              const kind = rng();
-              if (state.cuteMode && (kind < 0.32 || kind >= 0.62)) {
+              const kind = next4B();
+              if (state.cuteMode && (kind === 'robot' || kind === 'ghost')) {
                 drawCuteCheekBlush(ctx, x00 - cell * 0.10, (y00 + y10) * 0.52, x01 + cell * 0.10, (y01 + y11) * 0.52, cell);
               }
-              if (kind < 0.32) {
+              if (kind === 'robot') {
                 // Tilted Mini Tin-Can Robot (2x2)!
                 ctx.lineWidth = penW * 0.62;
                 sketchBox(mx, my, cell * 1.66, cell * 1.62, tilt);
@@ -2314,8 +2404,8 @@
                 ctx.moveTo(x10 - cell * 0.06, y10);
                 ctx.quadraticCurveTo(mx, y10 + (rng() - 0.5) * cell * 0.26, x11 + cell * 0.06, y11);
                 ctx.stroke();
-              } else if (kind < 0.62) {
-                // Hand-drawn Daisy / 4-petal Flower (varied petal sizes!)
+              } else if (kind === 'flower') {
+                // Hand-drawn Daisy / 4-petal Flower!
                 for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
                   ctx.beginPath();
                   ctx.ellipse(px, py, cell * (0.26 + rng() * 0.06), cell * (0.23 + rng() * 0.06), rng() * Math.PI, 0, Math.PI * 2);
@@ -2323,8 +2413,34 @@
                 }
                 ctx.fillStyle = style.bg;
                 ctx.beginPath(); ctx.arc(mx, my, cell * 0.18, 0, Math.PI * 2); ctx.fill();
+              } else if (kind === 'gift') {
+                // Cute Gift Box with ribbon cross & bow on top!
+                ctx.lineWidth = penW * 0.62;
+                sketchBox(mx, my, cell * 1.58, cell * 1.50, tilt * 0.5);
+                ctx.beginPath();
+                ctx.moveTo(mx, my - cell * 0.75); ctx.lineTo(mx, my + cell * 0.75);
+                ctx.moveTo(mx - cell * 0.78, my); ctx.lineTo(mx + cell * 0.78, my);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(mx - cell * 0.24, my - cell * 0.88, cell * 0.24, cell * 0.13, -0.25, 0, Math.PI * 2);
+                ctx.ellipse(mx + cell * 0.24, my - cell * 0.88, cell * 0.24, cell * 0.13, 0.25, 0, Math.PI * 2);
+                ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x01,y01],[x10,y10],[x11,y11]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (kind === 'butterfly') {
+                // Cute 4-wing Butterfly!
+                ctx.lineWidth = penW * 0.60;
+                for (const [px, py, ang] of [[x00,y00,-0.4],[x01,y01,0.4],[x10,y10,0.4],[x11,y11,-0.4]]) {
+                  ctx.beginPath();
+                  ctx.ellipse(px, py, cell * 0.34, cell * 0.24, ang, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.moveTo(mx, my - cell * 0.55); ctx.lineTo(mx, my + cell * 0.55);
+                ctx.stroke();
               } else {
-                // Cute Little Tilted Ghost / Alien Face!
+                // Cute Little Tilted Ghost!
                 ctx.lineWidth = penW * 0.62;
                 sketchEllipse(mx, my, cell * 0.90, cell * 0.88, tilt);
                 for (const [px, py] of [[x00,y00],[x01,y01]]) {
@@ -2342,7 +2458,7 @@
           }
         }
 
-        // 4C. V-Triangle (3 cells) -> Free-Spirited Sketchy Faces (tilted, hair curl, wink, :D, :P!)
+        // 4C. V-Triangle (3 cells) -> Diverse Rotation: Face / Cat / Ribbon / Tulip / Little Bird!
         for (let r = 0; r < qrSize - 1; r++) {
           for (let c = 0; c < qrSize - 2; c++) {
             const req = [[0,0],[0,2],[1,1]];
@@ -2360,54 +2476,102 @@
               const [x02, y02] = cellCenter(r, c + 2);
               const [x11, y11] = cellCenter(r + 1, c + 1);
               const cx = (x00 + x02) * 0.5, cy = (y00 + y11) * 0.5;
-              const tilt = (rng() - 0.5) * 0.34; // super playful tilt!
+              const tilt = (rng() - 0.5) * 0.28;
+              const kind = next4C();
 
-              if (state.cuteMode) {
-                drawCuteCheekBlush(ctx, x00 - cell * 0.14, y00 + cell * 0.40, x02 + cell * 0.14, y02 + cell * 0.40, cell);
-              }
-
-              // Wobbly sketchy face outline
-              ctx.lineWidth = penW * 0.58;
-              sketchEllipse(cx, cy, cell * 1.38, cell * 0.88, tilt);
-
-              // Optional cute messy hair tuft / curl on top edge!
-              if (rng() < 0.55) {
-                const hx = cx + (rng() - 0.5) * cell * 0.4, hy = cy - cell * 0.86;
+              if (kind === 'face') {
+                if (state.cuteMode) {
+                  drawCuteCheekBlush(ctx, x00 - cell * 0.14, y00 + cell * 0.40, x02 + cell * 0.14, y02 + cell * 0.40, cell);
+                }
+                ctx.lineWidth = penW * 0.58;
+                sketchEllipse(cx, cy, cell * 1.38, cell * 0.88, tilt);
+                if (rng() < 0.55) {
+                  const hx = cx + (rng() - 0.5) * cell * 0.4, hy = cy - cell * 0.86;
+                  ctx.beginPath();
+                  ctx.moveTo(hx - cell * 0.14, hy + cell * 0.04);
+                  ctx.quadraticCurveTo(hx, hy - cell * 0.34, hx + cell * 0.20, hy - cell * 0.10);
+                  ctx.stroke();
+                }
+                const expr = rng();
+                ctx.lineWidth = penW * 0.86;
+                if (expr < 0.34) {
+                  ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                  const e = cell * 0.20;
+                  ctx.beginPath(); ctx.moveTo(x02 - e, y02 - e * 0.7); ctx.lineTo(x02 + e * 0.8, y02); ctx.lineTo(x02 - e, y02 + e * 0.7); ctx.stroke();
+                } else if (expr < 0.68) {
+                  const e = cell * 0.22;
+                  ctx.beginPath();
+                  ctx.moveTo(x00 - e, y00 + e * 0.4); ctx.quadraticCurveTo(x00, y00 - e * 0.9, x00 + e, y00 + e * 0.4);
+                  ctx.moveTo(x02 - e, y02 + e * 0.4); ctx.quadraticCurveTo(x02, y02 - e * 0.9, x02 + e, y02 + e * 0.4);
+                  ctx.stroke();
+                } else {
+                  ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(x02, y02, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+                if (rng() < 0.72) {
+                  ctx.beginPath();
+                  ctx.moveTo(x11 - cell * 0.38, y11 - cell * 0.14);
+                  ctx.quadraticCurveTo(x11 + (rng() - 0.5) * cell * 0.16, y11 + cell * 0.26, x11 + cell * 0.38, y11 - cell * 0.12);
+                  ctx.stroke();
+                } else {
+                  ctx.beginPath(); ctx.arc(x11, y11, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (kind === 'cat') {
+                // Cute mini Cat face (^ •w• ^)
+                if (state.cuteMode) {
+                  drawCuteCheekBlush(ctx, x00 - cell * 0.12, y00 + cell * 0.44, x02 + cell * 0.12, y02 + cell * 0.44, cell);
+                }
+                ctx.lineWidth = penW * 0.76;
+                const er = cell * 0.28;
                 ctx.beginPath();
-                ctx.moveTo(hx - cell * 0.14, hy + cell * 0.04);
-                ctx.quadraticCurveTo(hx, hy - cell * 0.34, hx + cell * 0.20, hy - cell * 0.10);
+                ctx.moveTo(x00 - er, y00 + er * 0.6); ctx.lineTo(x00 - er * 0.1, y00 - er * 0.8); ctx.lineTo(x00 + er, y00 + er * 0.5);
+                ctx.moveTo(x02 - er, y02 + er * 0.5); ctx.lineTo(x02 + er * 0.1, y02 - er * 0.8); ctx.lineTo(x02 + er, y02 + er * 0.6);
                 ctx.stroke();
-              }
-
-              // Varied expressive eyes (wink / happy ^ ^ / dot / quirky)
-              const expr = rng();
-              ctx.lineWidth = penW * 0.86;
-              if (expr < 0.34) {
-                // Wink ;)
-                ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
-                const e = cell * 0.20;
-                ctx.beginPath(); ctx.moveTo(x02 - e, y02 - e * 0.7); ctx.lineTo(x02 + e * 0.8, y02); ctx.lineTo(x02 - e, y02 + e * 0.7); ctx.stroke();
-              } else if (expr < 0.68) {
-                // Happy ^ ^
-                const e = cell * 0.22;
+                for (const [px, py] of [[x00,y00],[x02,y02]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.19, 0, Math.PI * 2); ctx.fill();
+                }
                 ctx.beginPath();
-                ctx.moveTo(x00 - e, y00 + e * 0.4); ctx.quadraticCurveTo(x00, y00 - e * 0.9, x00 + e, y00 + e * 0.4);
-                ctx.moveTo(x02 - e, y02 + e * 0.4); ctx.quadraticCurveTo(x02, y02 - e * 0.9, x02 + e, y02 + e * 0.4);
+                ctx.moveTo(x11 - cell * 0.24, y11 - cell * 0.04);
+                ctx.quadraticCurveTo(x11 - cell * 0.10, y11 + cell * 0.24, x11, y11);
+                ctx.quadraticCurveTo(x11 + cell * 0.10, y11 + cell * 0.24, x11 + cell * 0.24, y11 - cell * 0.04);
                 ctx.stroke();
+                ctx.beginPath(); ctx.arc(x11, y11, cell * 0.16, 0, Math.PI * 2); ctx.fill();
+              } else if (kind === 'ribbon') {
+                // Cute hand-drawn Bow / Ribbon!
+                ctx.lineWidth = penW * 0.78;
+                ctx.beginPath();
+                ctx.ellipse(x00 + cell * 0.05, y00 + cell * 0.08, cell * 0.36, cell * 0.24, 0.30, 0, Math.PI * 2);
+                ctx.ellipse(x02 - cell * 0.05, y02 + cell * 0.08, cell * 0.36, cell * 0.24, -0.30, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x00 + cell * 0.25, y00 + cell * 0.22); ctx.lineTo(x11, y11);
+                ctx.moveTo(x02 - cell * 0.25, y02 + cell * 0.22); ctx.lineTo(x11, y11);
+                ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x02,y02],[x11,y11]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (kind === 'tulip') {
+                // Cute hand-drawn Tulip / Sprout bud!
+                ctx.lineWidth = penW * 0.78;
+                ctx.beginPath();
+                ctx.moveTo(x00, y00);
+                ctx.quadraticCurveTo(x00 - cell * 0.15, y11, x11, y11);
+                ctx.quadraticCurveTo(x02 + cell * 0.15, y11, x02, y02);
+                ctx.stroke();
+                for (const [px, py] of [[x00,y00],[x02,y02],[x11,y11]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.22, 0, Math.PI * 2); ctx.fill();
+                }
               } else {
-                // Cute glossy dots
-                ctx.beginPath(); ctx.arc(x00, y00, cell * 0.20, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(x02, y02, cell * 0.20, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // Varied mouth (big grin, tilted smirk, cute o-mouth)
-              if (rng() < 0.72) {
+                // Cute flying little bird (v-wings + tiny beak)!
+                ctx.lineWidth = penW * 0.80;
                 ctx.beginPath();
-                ctx.moveTo(x11 - cell * 0.38, y11 - cell * 0.14);
-                ctx.quadraticCurveTo(x11 + (rng() - 0.5) * cell * 0.16, y11 + cell * 0.26, x11 + cell * 0.38, y11 - cell * 0.12);
+                ctx.moveTo(x00 - cell * 0.28, y00 - cell * 0.08);
+                ctx.quadraticCurveTo(x00 + cell * 0.15, y00 - cell * 0.22, x11, y11);
+                ctx.quadraticCurveTo(x02 - cell * 0.15, y02 - cell * 0.22, x02 + cell * 0.28, y02 - cell * 0.08);
                 ctx.stroke();
-              } else {
-                ctx.beginPath(); ctx.arc(x11, y11, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                for (const [px, py] of [[x00,y00],[x02,y02],[x11,y11]]) {
+                  ctx.beginPath(); ctx.arc(px, py, cell * 0.20, 0, Math.PI * 2); ctx.fill();
+                }
               }
               ctx.restore();
               ensurePopCores(r, c, req);
